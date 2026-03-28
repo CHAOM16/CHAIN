@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Mr.Mushroom | Pro Ultimate V200</title>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,600;0,800;0,900;1,900&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red:#E8303A; --red-light:#FF4D57; --red-dark:#B71C1C;
+  --bg:#F7F3EE; --bg2:#EDE9E3; --card:#FFFFFF;
+  --text:#1A1A2E; --text2:#6B6B7B;
+  --green:#2D7A47; --green-bg:#E8F5ED;
+  --safe-badge:#D4EDDA; --safe-text:#1A5C33;
+  --toxic-badge:#FDECEA; --toxic-text:#9B1B1B;
+  --shadow:0 8px 32px rgba(0,0,0,0.10);
+  --radius:24px; --nav-h:82px;
+  --gold:#F59E0B; --gold-light:#FCD34D;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);font-family:'Sarabun',sans-serif;color:var(--text);position:relative}
+
+/* ===== SPLASH ===== */
+#splash{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#0D0D1A 0%,#1A0D07 60%,#3A1505 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s}
+#splash .logo-wrap{width:120px;height:120px;background:radial-gradient(circle at 40% 35%,#FF9A5C,var(--red) 60%,var(--red-dark));border-radius:36px;display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 24px 64px rgba(232,48,58,.6),0 0 120px rgba(232,48,58,.2);animation:logoPulse 2.5s ease-in-out infinite;margin-bottom:28px;position:relative}
+#splash .logo-wrap::after{content:'';position:absolute;inset:-8px;border-radius:44px;border:2px solid rgba(255,100,80,.3);animation:ringPulse 2.5s ease-in-out infinite}
+@keyframes logoPulse{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.07) rotate(2deg)}}
+@keyframes ringPulse{0%,100%{transform:scale(1);opacity:.3}50%{transform:scale(1.1);opacity:.8}}
+#splash h1{font-family:'Prompt',sans-serif;font-size:42px;font-weight:900;font-style:italic;color:#fff;letter-spacing:-2px;text-align:center;text-shadow:0 4px 30px rgba(232,48,58,.5)}
+#splash h1 span{color:var(--red-light)}
+#splash .tagline{color:rgba(255,255,255,.5);font-size:13px;text-align:center;margin-top:8px;line-height:1.7;padding:0 32px}
+#splash .version-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.5);font-size:10px;font-weight:700;letter-spacing:2px;padding:5px 14px;border-radius:20px;text-transform:uppercase;margin-top:14px}
+#splash-dots{display:flex;gap:8px;margin:32px 0 16px}
+#splash-dots span{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2);animation:dotBounce 1.2s ease-in-out infinite}
+#splash-dots span:nth-child(2){animation-delay:.15s}
+#splash-dots span:nth-child(3){animation-delay:.3s}
+@keyframes dotBounce{0%,80%,100%{transform:scale(1);background:rgba(255,255,255,.2)}40%{transform:scale(1.5);background:var(--red-light)}}
+#splash-progress{width:240px;height:5px;background:rgba(255,255,255,.08);border-radius:3px;margin-bottom:20px;overflow:hidden}
+#splash-progress-bar{height:100%;background:linear-gradient(90deg,var(--red-light),var(--gold));border-radius:3px;width:0%;transition:width .3s;box-shadow:0 0 12px rgba(232,48,58,.6)}
+#splash-btn{background:linear-gradient(135deg,var(--red-light),var(--red-dark));color:#fff;border:none;border-radius:18px;padding:16px 48px;font-family:'Prompt',sans-serif;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 14px 36px rgba(232,48,58,.5);transition:all .2s;letter-spacing:.5px}
+#splash-btn:disabled{opacity:.5;cursor:not-allowed}
+#splash-btn:not(:disabled):active{transform:scale(.96)}
+#splash-btn:not(:disabled):hover{box-shadow:0 18px 48px rgba(232,48,58,.7);transform:translateY(-2px)}
+
+/* ===== PAGES ===== */
+.page{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;padding-bottom:calc(var(--nav-h)+24px);-webkit-overflow-scrolling:touch;z-index:10;animation:pageIn .3s cubic-bezier(.4,0,.2,1)}
+.page.active{display:flex}
+@keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== HOME ===== */
+#p-home{background:var(--bg)}
+.home-hero{background:linear-gradient(160deg,#0D0D1A 0%,#1F1008 55%,#4A1A07 100%);padding:52px 22px 36px;border-radius:0 0 40px 40px;position:relative;overflow:hidden}
+.home-hero::before{content:'🍄';position:absolute;right:-20px;top:-20px;font-size:160px;opacity:.06;transform:rotate(20deg) scale(1.2);pointer-events:none;filter:blur(2px)}
+.home-hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(232,48,58,.12),transparent 70%);pointer-events:none}
+.home-hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(232,48,58,.2);border:1px solid rgba(232,48,58,.4);color:#FF9090;font-size:10px;font-weight:800;letter-spacing:2px;padding:5px 14px;border-radius:20px;text-transform:uppercase;margin-bottom:14px;position:relative;z-index:1}
+.home-hero-badge::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red-light);animation:blink 1.5s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.home-hero h2{font-family:'Prompt',sans-serif;font-size:36px;font-weight:900;font-style:italic;color:#fff;line-height:1.1;letter-spacing:-1.5px;position:relative;z-index:1}
+.home-hero h2 span{color:var(--red-light)}
+.home-hero p{color:rgba(255,255,255,.45);font-size:12px;margin-top:8px;line-height:1.7;position:relative;z-index:1}
+.home-stats{display:flex;gap:10px;margin-top:22px;position:relative;z-index:1}
+.stat-chip{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:13px 8px;text-align:center;transition:background .2s}
+.stat-chip:hover{background:rgba(255,255,255,.12)}
+.stat-chip .num{font-family:'Prompt',sans-serif;font-size:22px;font-weight:900;color:#fff}
+.stat-chip .lbl{font-size:9px;color:rgba(255,255,255,.4);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.home-section{padding:22px 18px 0}
+.home-section-title{font-family:'Prompt',sans-serif;font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--text2);margin-bottom:13px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.quick-card{background:var(--card);border-radius:20px;padding:18px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.07);border:1px solid rgba(0,0,0,.05);transition:all .25s;position:relative;overflow:hidden}
+.quick-card:active{transform:scale(.96)}
+.quick-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.12);transform:translateY(-2px)}
+.quick-card .qc-icon{font-size:32px;margin-bottom:10px;display:block}
+.quick-card .qc-title{font-family:'Prompt',sans-serif;font-weight:800;font-size:14px;color:var(--text)}
+.quick-card .qc-sub{font-size:11px;color:var(--text2);margin-top:3px;line-height:1.5}
+.quick-card.scan{background:linear-gradient(135deg,var(--red) 0%,#8B0000 100%);box-shadow:0 8px 28px rgba(232,48,58,.4)}
+.quick-card.scan .qc-title,.quick-card.scan .qc-sub{color:#fff}
+.quick-card.scan .qc-sub{color:rgba(255,255,255,.7)}
+.quick-card.scan::after{content:'→';position:absolute;bottom:14px;right:16px;font-size:20px;color:rgba(255,255,255,.4);font-weight:900}
+.tip-card{background:var(--card);border-radius:18px;padding:15px 16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;box-shadow:0 3px 10px rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.04);transition:transform .2s}
+.tip-card:active{transform:scale(.99)}
+.tip-icon{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.tip-icon.warn{background:#FFF0E0}
+.tip-icon.safe{background:var(--green-bg)}
+.tip-icon.info{background:#EEF0FF}
+.tip-icon.hotline{background:#FDE8E8}
+.tip-title{font-weight:700;font-size:13px;color:var(--text)}
+.tip-desc{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.65}
+.today-month{background:linear-gradient(135deg,#1B4A30,#2D7A47);border-radius:20px;padding:18px 20px;color:#fff;margin-bottom:6px;position:relative;overflow:hidden}
+.today-month::after{content:'🍄';position:absolute;right:-10px;top:-10px;font-size:70px;opacity:.12;transform:rotate(20deg)}
+.today-month .month-name{font-family:'Prompt',sans-serif;font-size:20px;font-weight:900}
+.today-month .month-desc{font-size:12px;color:rgba(255,255,255,.8);margin-top:6px;line-height:1.65}
+
+/* ===== SCAN PAGE ===== */
+#p-scan{overflow:hidden;padding-bottom:0}
+.camera-wrap{width:100%;height:62vh;background:#050505;border-radius:0 0 40px 40px;overflow:hidden;position:relative;flex-shrink:0}
+.camera-wrap canvas{width:100%!important;height:100%!important;object-fit:cover;display:block}
+#img-preview{width:100%;height:100%;object-fit:cover;display:none}
+.scan-ui-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.3) 0%,transparent 30%,transparent 65%,rgba(0,0,0,.6) 100%);pointer-events:none}
+.scan-frame{position:absolute;top:50%;left:50%;transform:translate(-50%,-58%);width:200px;height:200px}
+.scan-corner{position:absolute;width:28px;height:28px;border-color:rgba(255,255,255,.9);border-style:solid;border-width:0}
+.scan-corner.tl{top:0;left:0;border-top-width:3px;border-left-width:3px;border-radius:4px 0 0 0}
+.scan-corner.tr{top:0;right:0;border-top-width:3px;border-right-width:3px;border-radius:0 4px 0 0}
+.scan-corner.bl{bottom:0;left:0;border-bottom-width:3px;border-left-width:3px;border-radius:0 0 0 4px}
+.scan-corner.br{bottom:0;right:0;border-bottom-width:3px;border-right-width:3px;border-radius:0 0 4px 0}
+.scan-line{position:absolute;top:0;left:4px;right:4px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,100,80,.9),transparent);animation:scanLine 2.5s ease-in-out infinite;box-shadow:0 0 12px rgba(255,100,80,.8)}
+@keyframes scanLine{0%{top:0;opacity:1}50%{top:198px;opacity:1}51%{opacity:0}52%{top:0;opacity:0}53%{opacity:1}}
+.scan-label{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);backdrop-filter:blur(10px);color:rgba(255,255,255,.9);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;padding:6px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.15)}
+.ai-confidence-live{position:absolute;bottom:72px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:8px 18px;text-align:center;display:none}
+.ai-confidence-live .conf-label{font-size:9px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.5);text-transform:uppercase}
+.ai-confidence-live .conf-val{font-family:'Prompt',sans-serif;font-size:18px;font-weight:900;color:#fff}
+#cam-status{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);backdrop-filter:blur(8px);color:#fff;font-size:11px;font-weight:700;padding:6px 16px;border-radius:20px;white-space:nowrap;opacity:0;transition:opacity .3s}
+.scan-actions{padding:16px 18px 0;flex-shrink:0}
+.btn-scan-main{width:100%;padding:18px;border:none;cursor:pointer;background:linear-gradient(135deg,var(--red-light),#8B0000);color:#fff;border-radius:18px;font-family:'Prompt',sans-serif;font-size:17px;font-weight:900;letter-spacing:.5px;box-shadow:0 10px 28px rgba(232,48,58,.45);transition:all .2s;position:relative;overflow:hidden}
+.btn-scan-main::after{content:'';position:absolute;top:-50%;left:-60%;width:40%;height:200%;background:rgba(255,255,255,.15);transform:skewX(-20deg);animation:shimmer 2.5s ease-in-out infinite}
+@keyframes shimmer{0%{left:-60%}100%{left:120%}}
+.btn-scan-main:disabled{opacity:.5;cursor:not-allowed}
+.btn-scan-main:disabled::after{display:none}
+.btn-scan-main:not(:disabled):active{transform:scale(.98)}
+.btn-row{display:flex;gap:10px;margin-top:10px}
+.btn-upload{flex:1;padding:13px;border-radius:14px;background:var(--card);border:1.5px solid var(--bg2);font-family:'Prompt',sans-serif;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s}
+.btn-upload:active{transform:scale(.98);background:var(--bg2)}
+.btn-reset{flex:1;padding:13px;border-radius:14px;background:var(--text);border:none;font-family:'Prompt',sans-serif;font-size:13px;font-weight:700;color:#fff;cursor:pointer;transition:all .2s}
+.btn-reset:active{transform:scale(.98)}
+.btn-reset.hidden{display:none}
+
+/* ===== RESULT PANEL ===== */
+#result-panel{position:fixed;inset:0;z-index:2000;background:var(--bg);display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:30px;animation:panelSlide .35s cubic-bezier(.4,0,.2,1)}
+#result-panel.show{display:flex}
+@keyframes panelSlide{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+.rp-hero{padding:52px 22px 28px;display:flex;flex-direction:column;align-items:center;position:relative;min-height:300px}
+.rp-hero.safe{background:linear-gradient(160deg,#061A0D 0%,#0D2B1A 50%,#1B5C35 100%)}
+.rp-hero.toxic{background:linear-gradient(160deg,#1A0505 0%,#3A0A0A 50%,#8B1010 100%)}
+.rp-hero-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.particle{position:absolute;border-radius:50%;animation:float 4s ease-in-out infinite}
+.particle.safe{background:rgba(45,122,71,.4)}
+.particle.toxic{background:rgba(232,48,58,.4)}
+@keyframes float{0%,100%{transform:translateY(0) scale(1);opacity:.4}50%{transform:translateY(-20px) scale(1.2);opacity:.8}}
+.rp-back-btn{position:absolute;top:16px;left:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;transition:all .2s}
+.rp-back-btn:active{background:rgba(255,255,255,.25);transform:scale(.9)}
+.rp-share-btn{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;transition:all .2s}
+.rp-share-btn:active{background:rgba(255,255,255,.25);transform:scale(.9)}
+.rp-badge{font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase;padding:6px 18px;border-radius:24px;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.rp-badge.safe{background:rgba(45,255,120,.15);color:#5BF09A;border:1px solid rgba(91,240,154,.3)}
+.rp-badge.toxic{background:rgba(255,60,60,.15);color:#FF8080;border:1px solid rgba(255,128,128,.3)}
+.rp-safe-icon{font-size:80px;margin-bottom:12px;filter:drop-shadow(0 12px 30px rgba(45,255,120,.4));animation:iconBounce .6s cubic-bezier(.34,1.56,.64,1)}
+.rp-toxic-icon{font-size:80px;margin-bottom:12px;filter:drop-shadow(0 12px 30px rgba(255,60,60,.4));animation:iconBounce .6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes iconBounce{from{transform:scale(.5) translateY(30px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.rp-name{font-family:'Prompt',sans-serif;font-size:30px;font-weight:900;color:#fff;text-align:center;line-height:1.2}
+.rp-sciname{font-size:12px;color:rgba(255,255,255,.45);margin-top:4px;font-style:italic;text-align:center}
+.rp-desc{font-size:12px;color:rgba(255,255,255,.7);text-align:center;margin-top:10px;line-height:1.7;padding:0 16px}
+.rp-conf-wrap{margin-top:20px;display:flex;gap:10px}
+.rp-conf-chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 20px;display:flex;align-items:center;gap:10px}
+.rp-conf-chip .lbl{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.rp-conf-chip .val{font-family:'Prompt',sans-serif;font-size:28px;font-weight:900;color:#fff}
+.rp-photo-chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;overflow:hidden;width:56px;height:56px;flex-shrink:0}
+.rp-photo-chip img{width:100%;height:100%;object-fit:cover}
+.rp-body{padding:18px 18px 0;display:flex;flex-direction:column;gap:12px}
+
+/* SAFE STATUS BANNER */
+.safe-banner{background:linear-gradient(135deg,#0D2B1A,#1B5C35);border-radius:20px;padding:18px 20px;display:flex;align-items:center;gap:14px;overflow:hidden;position:relative}
+.safe-banner::after{content:'✅';position:absolute;right:-5px;top:-5px;font-size:60px;opacity:.15}
+.safe-banner-icon{font-size:36px}
+.safe-banner-text .title{font-family:'Prompt',sans-serif;font-weight:900;font-size:16px;color:#5BF09A}
+.safe-banner-text .sub{font-size:12px;color:rgba(255,255,255,.65);margin-top:3px;line-height:1.5}
+.toxic-banner{background:linear-gradient(135deg,#2B0808,#7A1010);border-radius:20px;padding:18px 20px;display:flex;align-items:center;gap:14px;overflow:hidden;position:relative}
+.toxic-banner::after{content:'☠️';position:absolute;right:-5px;top:-5px;font-size:60px;opacity:.12}
+.toxic-banner-icon{font-size:36px}
+.toxic-banner-text .title{font-family:'Prompt',sans-serif;font-weight:900;font-size:16px;color:#FF8080}
+.toxic-banner-text .sub{font-size:12px;color:rgba(255,255,255,.65);margin-top:3px;line-height:1.5}
+
+/* NUTRITION SPECIAL */
+.nutri-hero{background:linear-gradient(135deg,#0D2B1A 0%,#1B4A2D 100%);border-radius:20px;overflow:hidden}
+.nutri-hero-header{padding:16px 18px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.nutri-hero-icon{width:36px;height:36px;border-radius:12px;background:rgba(45,255,120,.15);display:flex;align-items:center;justify-content:center;font-size:18px}
+.nutri-hero-title{font-family:'Prompt',sans-serif;font-weight:900;font-size:15px;color:#fff}
+.nutri-hero-sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:1px}
+.nutri-grid-hero{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
+.nutri-item{background:#0D2820;padding:16px 18px;text-align:center}
+.nutri-item .nval{font-family:'Prompt',sans-serif;font-size:26px;font-weight:900;color:#5BF09A;line-height:1}
+.nutri-item .nunit{font-size:10px;font-weight:700;color:rgba(91,240,154,.6);margin-left:2px}
+.nutri-item .nlbl{font-size:11px;font-weight:700;color:rgba(255,255,255,.5);margin-top:4px}
+.nutri-bar-section{padding:14px 18px}
+.nutri-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.nutri-bar-label{font-size:11px;font-weight:700;color:rgba(255,255,255,.6);width:70px;flex-shrink:0}
+.nutri-bar-track{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.nutri-bar-fill{height:100%;border-radius:3px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.nutri-bar-fill.protein{background:linear-gradient(90deg,#5BF09A,#2D7A47)}
+.nutri-bar-fill.carb{background:linear-gradient(90deg,#60CDFF,#0077B6)}
+.nutri-bar-fill.fat{background:linear-gradient(90deg,#FFD060,#F59E0B)}
+.nutri-bar-fill.fiber{background:linear-gradient(90deg,#FF9A60,#E8303A)}
+.nutri-bar-pct{font-size:10px;font-weight:800;color:rgba(255,255,255,.4);width:32px;text-align:right;flex-shrink:0}
+.nutri-note{font-size:11px;color:rgba(255,255,255,.5);line-height:1.65;padding:0 18px 16px}
+
+/* SECTION CARDS */
+.rp-section{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.04)}
+.rp-section-header{display:flex;align-items:center;gap:10px;padding:14px 16px 11px;border-bottom:1.5px solid var(--bg2)}
+.rp-section-icon{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.rp-section-icon.green{background:var(--green-bg)}
+.rp-section-icon.red{background:var(--toxic-badge)}
+.rp-section-icon.orange{background:#FFF3E0}
+.rp-section-icon.blue{background:#EEF2FF}
+.rp-section-icon.yellow{background:#FFFBEB}
+.rp-section-title{font-family:'Prompt',sans-serif;font-weight:800;font-size:14px;color:var(--text)}
+.rp-section-body{padding:14px 16px 16px}
+.symptom-list{display:flex;flex-direction:column;gap:10px}
+.symptom-item{display:flex;align-items:flex-start;gap:10px}
+.symptom-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:5px}
+.symptom-text{font-size:13px;color:var(--text);line-height:1.6}
+.symptom-time{font-size:10px;color:var(--text2);margin-top:2px;background:var(--bg2);display:inline-block;padding:2px 8px;border-radius:8px}
+.aid-steps{display:flex;flex-direction:column;gap:12px}
+.aid-step{display:flex;align-items:flex-start;gap:11px}
+.aid-num{width:28px;height:28px;border-radius:50%;flex-shrink:0;background:var(--red);color:#fff;font-family:'Prompt',sans-serif;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.aid-text{font-size:13px;color:var(--text);line-height:1.65;padding-top:4px}
+.aid-warning{background:var(--toxic-badge);border-radius:14px;padding:12px 14px;font-size:12px;color:var(--toxic-text);font-weight:700;line-height:1.65;margin-top:8px;border-left:4px solid var(--red)}
+.benefit-list{display:flex;flex-direction:column;gap:8px}
+.benefit-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text);line-height:1.6}
+.benefit-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.rp-cta{margin:8px 18px 0;padding:16px;border-radius:18px;background:var(--text);color:#fff;border:none;cursor:pointer;font-family:'Prompt',sans-serif;font-size:15px;font-weight:900;width:calc(100% - 36px);text-align:center;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.rp-cta:active{transform:scale(.98)}
+.hotline-btn{margin:8px 18px 0;padding:16px;border-radius:18px;background:linear-gradient(135deg,var(--red-light),var(--red-dark));color:#fff;border:none;cursor:pointer;font-family:'Prompt',sans-serif;font-size:15px;font-weight:900;width:calc(100% - 36px);text-align:center;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 22px rgba(232,48,58,.4)}
+.hotline-btn:active{transform:scale(.98)}
+
+/* ===== HISTORY (UPGRADED) ===== */
+#p-history{background:var(--bg)}
+.page-hero{padding:52px 22px 16px}
+.page-title{font-family:'Prompt',sans-serif;font-size:34px;font-weight:900;font-style:italic;color:var(--text);letter-spacing:-1.5px}
+.page-sub{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-top:4px}
+.page-content{padding:0 18px}
+.history-stats-row{display:flex;gap:10px;padding:0 18px 16px}
+.h-stat{flex:1;background:var(--card);border-radius:14px;padding:12px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.04)}
+.h-stat .hnum{font-family:'Prompt',sans-serif;font-size:22px;font-weight:900;color:var(--text)}
+.h-stat .hlbl{font-size:10px;color:var(--text2);font-weight:700;letter-spacing:.5px;margin-top:1px}
+.h-stat.safe-stat .hnum{color:var(--green)}
+.h-stat.toxic-stat .hnum{color:var(--red)}
+.h-clear-btn{margin:0 18px 14px;padding:11px;border-radius:12px;background:transparent;border:1.5px solid rgba(0,0,0,.08);font-family:'Prompt',sans-serif;font-size:12px;font-weight:700;color:var(--text2);cursor:pointer;width:calc(100% - 36px);text-align:center;transition:all .2s}
+.h-clear-btn:active{background:var(--bg2)}
+.m-item{background:var(--card);border-radius:18px;padding:14px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:center;border:1px solid rgba(0,0,0,.04);box-shadow:0 4px 10px rgba(0,0,0,.04);transition:all .15s;cursor:pointer;overflow:hidden}
+.m-item:active{transform:scale(.98)}
+.m-item:hover{box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.m-item-photo{width:54px;height:54px;border-radius:12px;object-fit:cover;flex-shrink:0;background:var(--bg2)}
+.m-item-photo-placeholder{width:54px;height:54px;border-radius:12px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.m-item-name{font-weight:700;font-size:14px;color:var(--text)}
+.m-item-sub{font-size:11px;color:var(--text2);margin-top:2px;line-height:1.5}
+.m-item-badge{flex-shrink:0;font-size:10px;font-weight:800;padding:4px 10px;border-radius:9px;white-space:nowrap}
+.badge-safe{background:var(--safe-badge);color:var(--safe-text)}
+.badge-toxic{background:var(--toxic-badge);color:var(--toxic-text)}
+.empty-state{text-align:center;padding:60px 30px;color:var(--text2)}
+.empty-state .empty-icon{font-size:64px;margin-bottom:16px;filter:grayscale(30%)}
+.empty-state p{font-size:13px;line-height:1.8}
+.empty-state .empty-cta{margin-top:20px;padding:12px 28px;background:var(--red);color:#fff;border:none;border-radius:14px;font-family:'Prompt',sans-serif;font-size:14px;font-weight:800;cursor:pointer}
+
+/* ===== INFO ===== */
+#p-info{background:var(--bg)}
+.tab-row{display:flex;gap:0;background:var(--bg2);border-radius:14px;padding:3px;margin:0 18px 14px}
+.tab-btn{flex:1;padding:10px;border:none;cursor:pointer;border-radius:11px;font-family:'Prompt',sans-serif;font-size:12px;font-weight:700;background:transparent;color:var(--text2);transition:all .2s}
+.tab-btn.active{background:var(--card);color:var(--text);box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.search-bar{margin:0 18px 12px;background:var(--card);border-radius:14px;padding:0 14px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.05)}
+.search-bar input{flex:1;border:none;background:transparent;padding:12px 0;font-family:'Sarabun',sans-serif;font-size:14px;color:var(--text);outline:none}
+.info-count{font-size:11px;color:var(--text2);padding:0 18px 8px;font-weight:600}
+
+/* ===== SEASON ===== */
+#p-season{background:var(--bg)}
+.season-card{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:10px;border-left:4px solid rgba(0,0,0,.06);box-shadow:0 4px 10px rgba(0,0,0,.04);transition:transform .2s}
+.season-card:active{transform:scale(.99)}
+.season-card.current{border-left-color:var(--green);background:var(--green-bg)}
+.season-month{font-family:'Prompt',sans-serif;font-weight:900;font-size:16px;color:var(--text)}
+.season-month .current-badge{font-size:9px;font-weight:800;background:var(--green);color:#fff;padding:2px 8px;border-radius:8px;margin-left:8px;vertical-align:middle;letter-spacing:1px}
+.season-desc{font-size:12px;color:var(--text2);margin-top:6px;line-height:1.75}
+
+/* ===== NAV ===== */
+#nav-bar{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:rgba(255,255,255,.95);backdrop-filter:blur(24px);border-top:1px solid rgba(0,0,0,.06);display:flex;align-items:flex-start;justify-content:space-around;padding-top:10px;z-index:1000;box-shadow:0 -8px 32px rgba(0,0,0,.08)}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;cursor:pointer;padding:4px;color:var(--text2);transition:all .2s}
+.nav-btn .nav-icon{font-size:22px;transition:transform .2s}
+.nav-btn .nav-label{font-family:'Prompt',sans-serif;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.nav-btn.active{color:var(--red)}
+.nav-btn.active .nav-icon{transform:scale(1.2) translateY(-1px)}
+.nav-scan-btn{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--red-light),#8B0000);display:flex;align-items:center;justify-content:center;font-size:27px;margin-top:-26px;box-shadow:0 10px 28px rgba(232,48,58,.5),0 0 0 5px rgba(232,48,58,.1);cursor:pointer;transition:all .2s;flex-shrink:0;border:4px solid var(--bg)}
+.nav-scan-btn:active{transform:scale(.9)}
+
+/* ===== TOAST ===== */
+#toast{position:fixed;bottom:calc(var(--nav-h)+16px);left:50%;transform:translateX(-50%);background:rgba(20,20,40,.92);backdrop-filter:blur(12px);color:#fff;font-size:12px;font-weight:700;padding:10px 20px;border-radius:20px;z-index:3000;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.08)}
+#toast.show{opacity:1}
+.toast-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== CONFETTI ===== */
+.confetti-piece{position:fixed;top:-10px;border-radius:2px;animation:confettiFall linear forwards;z-index:5000;pointer-events:none}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* ===== MISC ===== */
+.shake{animation:shake .4s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="logo-wrap">🍄</div>
+  <h1>MR.<span>MUSHROOM</span></h1>
+  <p class="tagline">วิเคราะห์เห็ดไทยด้วย AI แม่นยำสูง<br>ฐานข้อมูล 200 สายพันธุ์ + ประวัติพร้อมรูป</p>
+  <div class="version-tag">✨ PRO V200 · TensorFlow · TeachableMachine</div>
+  <div id="splash-dots"><span></span><span></span><span></span></div>
+  <div id="splash-progress"><div id="splash-progress-bar"></div></div>
+  <button id="splash-btn" onclick="App.startApp()" disabled>⏳ กำลังโหลด AI...</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- HOME -->
+<div id="p-home" class="page active">
+  <div class="home-hero">
+    <div class="home-hero-badge">Thai Mushroom AI v200</div>
+    <h2>สวัสดี,<br>นักสำรวจ<span>เห็ด</span> 🌿</h2>
+    <p>วิเคราะห์เห็ดด้วย AI · ฐานข้อมูล 200 ชนิด · ประวัติพร้อมรูป</p>
+    <div class="home-stats">
+      <div class="stat-chip"><div class="num">200</div><div class="lbl">สายพันธุ์</div></div>
+      <div class="stat-chip"><div class="num" id="home-scan-count">0</div><div class="lbl">แสกนแล้ว</div></div>
+      <div class="stat-chip"><div class="num" id="home-safe-count">0</div><div class="lbl">กินได้</div></div>
+      <div class="stat-chip"><div class="num" id="home-toxic-count">0</div><div class="lbl">มีพิษ</div></div>
+    </div>
+  </div>
+  <div class="home-section">
+    <div class="home-section-title">เริ่มต้นใช้งาน</div>
+    <div class="quick-grid">
+      <div class="quick-card scan" onclick="App.nav('scan')"><span class="qc-icon">📸</span><div class="qc-title">สแกนเห็ด</div><div class="qc-sub">วิเคราะห์ด้วยกล้อง AI</div></div>
+      <div class="quick-card" onclick="App.nav('info')"><span class="qc-icon">📖</span><div class="qc-title">คลังเห็ด</div><div class="qc-sub">ฐานข้อมูล 200 ชนิด</div></div>
+      <div class="quick-card" onclick="App.nav('history')"><span class="qc-icon">📂</span><div class="qc-title">ประวัติ</div><div class="qc-sub">มีรูปทุกการสแกน</div></div>
+      <div class="quick-card" onclick="App.nav('season')"><span class="qc-icon">📅</span><div class="qc-title">ฤดูกาล</div><div class="qc-sub">ปฏิทินเห็ดรายเดือน</div></div>
+    </div>
+  </div>
+  <div class="home-section" style="margin-top:20px">
+    <div class="home-section-title">เดือนนี้</div>
+    <div class="today-month"><div class="month-name" id="home-month-name">—</div><div class="month-desc" id="home-month-desc">กำลังโหลด...</div></div>
+  </div>
+  <div class="home-section" style="margin-top:18px;padding-bottom:8px">
+    <div class="home-section-title">ความปลอดภัย</div>
+    <div class="tip-card"><div class="tip-icon warn">⚠️</div><div><div class="tip-title">อย่าเชื่อสีเพียงอย่างเดียว</div><div class="tip-desc">เห็ดพิษหลายชนิดสีขาวสวยงาม เห็ดระโงกหินกินเพียงดอกเดียวก็ถึงแก่ชีวิต</div></div></div>
+    <div class="tip-card"><div class="tip-icon safe">✅</div><div><div class="tip-title">ตรวจสอบด้วยผู้เชี่ยวชาญ</div><div class="tip-desc">AI ช่วยวิเคราะห์เบื้องต้นเท่านั้น ควรให้ผู้เชี่ยวชาญยืนยันก่อนรับประทาน</div></div></div>
+    <div class="tip-card" onclick="window.location='tel:1367'"><div class="tip-icon hotline">📞</div><div><div class="tip-title">สายด่วนพิษวิทยา 1367</div><div class="tip-desc">กดโทรได้เลยทันที หากสงสัยกินเห็ดพิษ ไม่ต้องรอให้อาการรุนแรงก่อน</div></div></div>
+  </div>
+</div>
+
+<!-- SCAN -->
+<div id="p-scan" class="page">
+  <div class="camera-wrap" id="camera-wrap">
+    <div id="webcam-target"></div>
+    <img id="img-preview" alt="preview">
+    <div class="scan-ui-overlay"></div>
+    <div class="scan-frame">
+      <div class="scan-corner tl"></div><div class="scan-corner tr"></div>
+      <div class="scan-corner bl"></div><div class="scan-corner br"></div>
+      <div class="scan-line"></div>
+    </div>
+    <div class="scan-label" id="scan-label">🎥 LIVE · AI READY</div>
+    <div class="ai-confidence-live" id="live-conf">
+      <div class="conf-label">AI Detecting</div>
+      <div class="conf-val" id="live-conf-val">—</div>
+    </div>
+    <div id="cam-status"></div>
+  </div>
+  <div class="scan-actions">
+    <button id="btn-snap" class="btn-scan-main" onclick="App.shutter()">📸 &nbsp;วิเคราะห์ตอนนี้</button>
+    <div class="btn-row">
+      <label style="flex:1;cursor:pointer">
+        <div class="btn-upload">📁 &nbsp;อัปโหลดรูป</div>
+        <input type="file" accept="image/*" style="display:none" id="file-input" onchange="App.handleUpload(event)">
+      </label>
+      <button id="btn-reset" class="btn-reset hidden" onclick="App.resetScan()">🔄 &nbsp;รีเซ็ต</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY (UPGRADED) -->
+<div id="p-history" class="page">
+  <div class="page-hero"><div class="page-title">HISTORY</div><div class="page-sub">ประวัติการสแกน + รูปภาพ</div></div>
+  <div class="history-stats-row" id="history-stats-row" style="display:none">
+    <div class="h-stat"><div class="hnum" id="h-total">0</div><div class="hlbl">ทั้งหมด</div></div>
+    <div class="h-stat safe-stat"><div class="hnum" id="h-safe">0</div><div class="hlbl">กินได้</div></div>
+    <div class="h-stat toxic-stat"><div class="hnum" id="h-toxic">0</div><div class="hlbl">มีพิษ</div></div>
+  </div>
+  <button class="h-clear-btn" id="h-clear-btn" onclick="App.clearHistory()" style="display:none">🗑 ล้างประวัติทั้งหมด</button>
+  <div class="page-content" id="history-list"></div>
+</div>
+
+<!-- INFO -->
+<div id="p-info" class="page">
+  <div class="page-hero"><div class="page-title">LIBRARY</div><div class="page-sub">ฐานข้อมูลเห็ดไทย 200 ชนิด</div></div>
+  <div class="tab-row">
+    <button id="tab-safe" class="tab-btn active" onclick="App.renderInfo('safe')">🟢 กินได้ (100)</button>
+    <button id="tab-toxic" class="tab-btn" onclick="App.renderInfo('toxic')">🔴 มีพิษ (100)</button>
+  </div>
+  <div class="search-bar"><span>🔍</span><input type="text" placeholder="ค้นหาเห็ด..." id="search-input" oninput="App.filterInfo()"></div>
+  <div class="info-count" id="info-count"></div>
+  <div class="page-content" id="info-list"></div>
+</div>
+
+<!-- SEASON -->
+<div id="p-season" class="page">
+  <div class="page-hero"><div class="page-title">CALENDAR</div><div class="page-sub">ฤดูกาลเห็ดรายเดือน</div></div>
+  <div class="page-content" id="season-list"></div>
+</div>
+
+<!-- RESULT PANEL -->
+<div id="result-panel">
+  <div class="rp-hero" id="rp-hero">
+    <div class="rp-hero-particles" id="rp-particles"></div>
+    <button class="rp-back-btn" onclick="App.closeResult()">←</button>
+    <button class="rp-share-btn" onclick="App.shareResult()" title="บันทึก">📤</button>
+    <div class="rp-badge" id="rp-badge">SAFE</div>
+    <div id="rp-icon-wrap"></div>
+    <div class="rp-name" id="rp-name">ชื่อเห็ด</div>
+    <div class="rp-sciname" id="rp-sciname"></div>
+    <div class="rp-desc" id="rp-desc"></div>
+    <div class="rp-conf-wrap">
+      <div class="rp-conf-chip"><div class="lbl">ความมั่นใจ AI</div><div class="val" id="rp-conf">0%</div></div>
+      <div class="rp-photo-chip" id="rp-photo-chip" style="display:none"><img id="rp-photo-thumb" alt=""></div>
+    </div>
+  </div>
+  <div class="rp-body" id="rp-body"></div>
+  <button class="rp-cta" onclick="App.closeResult()">🔄 สแกนเห็ดใหม่</button>
+</div>
+
+<!-- NAV -->
+<nav id="nav-bar">
+  <div class="nav-btn active" id="n-home" onclick="App.nav('home')"><div class="nav-icon">🏠</div><div class="nav-label">HOME</div></div>
+  <div class="nav-btn" id="n-history" onclick="App.nav('history')"><div class="nav-icon">📂</div><div class="nav-label">HISTORY</div></div>
+  <div class="nav-scan-btn" id="n-scan" onclick="App.nav('scan')">📸</div>
+  <div class="nav-btn" id="n-season" onclick="App.nav('season')"><div class="nav-icon">📅</div><div class="nav-label">SEASON</div></div>
+  <div class="nav-btn" id="n-info" onclick="App.nav('info')"><div class="nav-icon">📖</div><div class="nav-label">INFO</div></div>
+</nav>
+
+<script>
+const App = {
+  model: null, webcam: null, isLive: false, loopRunning: false,
+  currentPage: 'home', currentInfoType: 'safe', modelReady: false,
+  currentResult: null, currentImageDataUrl: null,
+
+  // ===== AUDIO =====
+  playTone(freq, dur, type='sine') {
+    try {
+      const ctx = new (window.AudioContext||window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.06, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    } catch(e) {}
+  },
+  sfx: {
+    click() { App.playTone(700, 0.05); },
+    shutter() { App.playTone(180, 0.09, 'square'); setTimeout(()=>App.playTone(120, 0.12, 'square'), 60); },
+    success() {
+      [523, 659, 784].forEach((f, i) => setTimeout(() => App.playTone(f, 0.15), i * 80));
+    },
+    warn() {
+      [250, 200, 150].forEach((f, i) => setTimeout(() => App.playTone(f, 0.2, 'sawtooth'), i * 140));
+    }
+  },
+
+  // ===== TOAST =====
+  toast(msg, spin=false, dur=2500) {
+    const t = document.getElementById('toast');
+    t.innerHTML = (spin ? '<div class="toast-spinner"></div>' : '') + msg;
+    t.classList.add('show');
+    if (this._toastTimer) clearTimeout(this._toastTimer);
+    if (dur > 0) this._toastTimer = setTimeout(() => t.classList.remove('show'), dur);
+  },
+  hideToast() { document.getElementById('toast').classList.remove('show'); if (this._toastTimer) clearTimeout(this._toastTimer); },
+
+  // ===== CONFETTI =====
+  confetti() {
+    const colors = ['#5BF09A','#60CDFF','#FFD060','#FF8080','#FF9A60'];
+    for (let i = 0; i < 40; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.cssText = `
+          left:${Math.random()*100}vw;
+          width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;
+          background:${colors[Math.floor(Math.random()*colors.length)]};
+          animation-duration:${1.5+Math.random()*1.5}s;
+          animation-delay:${Math.random()*0.3}s;
+          transform:rotate(${Math.random()*360}deg)`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }, i * 30);
+    }
+  },
+
+  // ===== DATA =====
+  data: {
+    safe: [
+      {n:"เห็ดฟาง",d:"หมวกทรงโดม สีเทาขาว มีเยื่อหุ้มที่ฐาน",e:"🍲",sci:"Volvariella volvacea"},
+      {n:"เห็ดนางฟ้า",d:"หมวกสีเทาอ่อน ก้านปานกลาง ครีบใต้หมวกละเอียด",e:"🍲",sci:"Pleurotus sajor-caju"},
+      {n:"เห็ดนางรม",d:"หมวกสีขาวครีม ขอบหมวกบานกว้าง เนื้อเหนียวนุ่ม",e:"🍲",sci:"Pleurotus ostreatus"},
+      {n:"เห็ดเป๋าฮื้อ",d:"หมวกสีน้ำตาลเข้ม ก้านใหญ่เนื้อแน่น",e:"🍲",sci:"Pleurotus abalonus"},
+      {n:"เห็ดหูหนู",d:"แผ่นบางสีน้ำตาม่วง คล้ายใบหู เด้งกรอบ",e:"🍲",sci:"Auricularia auricula-judae"},
+      {n:"เห็ดหูหนูขาว",d:"คล้ายวุ้นสีขาว เป็นลอนคลื่นละเอียด",e:"🍲",sci:"Tremella fuciformis"},
+      {n:"เห็ดเข็มทอง",d:"ก้านยาวเรียวเล็ก หมวกเล็กสีขาวบริสุทธิ์",e:"🍲",sci:"Flammulina velutipes"},
+      {n:"เห็ดออรินจิ",d:"ก้านอวบใหญ่เนื้อแน่น หมวกสีน้ำตาลขนาดเล็ก",e:"🍲",sci:"Pleurotus eryngii"},
+      {n:"เห็ดหอม",d:"หมวกสีน้ำตาล ผิวแตกลายสีขาว กลิ่นหอมแรง",e:"🍲",sci:"Lentinula edodes"},
+      {n:"เห็ดชิเมจิขาว",d:"เกิดเป็นกระจุก หมวกกลมมนสีขาวนวล",e:"🍲",sci:"Hypsizygus marmoreus"},
+      {n:"เห็ดชิเมจิน้ำตาล",d:"หมวกมีลายสีน้ำตาล ก้านขาว",e:"🍲",sci:"Hypsizygus tessellatus"},
+      {n:"เห็ดไมตาเกะ",d:"ออกเป็นช่อซ้อนกันคล้ายปีกนก สีน้ำตาลเทา",e:"🍲",sci:"Grifola frondosa"},
+      {n:"เห็ดหัวลิง",d:"ทรงกลม มีเส้นขนยาวสีขาวปกคลุม",e:"🍲",sci:"Hericium erinaceus"},
+      {n:"เห็ดแชมปิญอง",d:"หมวกกลมมนผิวเรียบ สีขาวหรือน้ำตาล",e:"🍲",sci:"Agaricus bisporus"},
+      {n:"เห็ดพอร์โทเบลโล",d:"แชมปิญองยักษ์ หมวกกว้างหนามาก",e:"🍲",sci:"Agaricus portobellensis"},
+      {n:"เห็ดนางนวล",d:"หมวกสีชมพูอ่อน เนื้อคล้ายเห็ดนางรม",e:"🍲",sci:"Pleurotus djamor"},
+      {n:"เห็ดนางรมทอง",d:"หมวกสีเหลืองสดใส ออกเป็นช่อ",e:"🍲",sci:"Pleurotus citrinopileatus"},
+      {n:"เห็ดกระด้าง",d:"เหนียวหนึบ สีน้ำตาลอ่อน ขอบหมวกม้วนลง",e:"🍲",sci:"Lentinus sajor-caju"},
+      {n:"เห็ดขอนขาว",d:"คล้ายเห็ดกระด้างแต่สีขาวนวลและเนื้อนุ่มกว่า",e:"🍲",sci:"Lentinus squarrosulus"},
+      {n:"เห็ดโคนน้อย",d:"ขึ้นตามกองฟาง หมวกทรงกระบอกสีขาว",e:"🍲",sci:"Coprinus comatus"},
+      {n:"เห็ดหลินจือ",d:"เนื้อไม้ ผิวมันวาว สีน้ำตาลแดง ใช้ทำยา",e:"💊",sci:"Ganoderma lucidum"},
+      {n:"เห็ดเยื่อไผ่",d:"มีตาข่ายสีขาวคล้ายกระโปรง ยอดหมวกสีดำ",e:"🍲",sci:"Phallus indusiatus"},
+      {n:"เห็ดโคน",d:"ก้านอวบ รากยาว หมวกมีจุกแหลม",e:"🧺",sci:"Termitomyces albuminosus"},
+      {n:"เห็ดเผาะหนัง",d:"ทรงกลมผิวเรียบสีน้ำตาลดำ เนื้อในขาว",e:"🧺",sci:"Astraeus hygrometricus"},
+      {n:"เห็ดเผาะฝ้าย",d:"เปลือกบางนุ่มกว่าเผาะหนัง",e:"🧺",sci:"Pisolithus tinctorius"},
+      {n:"เห็ดตับเต่า",d:"ดอกใหญ่ยักษ์ สีน้ำตาลเข้ม ใต้หมวกเป็นรู",e:"🧺",sci:"Boletus edulis"},
+      {n:"เห็ดระโงกขาว",d:"หมวกสีขาว ผิวเรียบ มีวงแหวน มีปลอกหุ้มโคน",e:"🧺",sci:"Amanita princeps"},
+      {n:"เห็ดระโงกเหลือง",d:"หมวกสีเหลืองทอง คล้ายระโงกขาว",e:"🧺",sci:"Amanita hemibapha"},
+      {n:"เห็ดมันปู",d:"สีส้มอมเหลือง ครีบหนาย้วย เนื้อเปราะ",e:"🧺",sci:"Cantharellus cibarius"},
+      {n:"เห็ดไค",d:"หมวกสีเทาเขียว กลิ่นหอมคล้ายใบเตย",e:"🧺",sci:"Russula virescens"},
+      {n:"เห็ดน้ำหมาก",d:"หมวกสีแดงสด เนื้อสีขาว",e:"🧺",sci:"Russula rosea"},
+      {n:"เห็ดแดงกุหลาบ",d:"หมวกชมพูอมแดง ผิวฝืดเล็กน้อย",e:"🧺",sci:"Russula delica"},
+      {n:"เห็ดจั่น",d:"หมวกแบนราบสีขาวนวล ก้านสั้น",e:"🧺",sci:"Russula alboareolata"},
+      {n:"เห็ดพุงหมู",d:"รูปทรงบิดเบี้ยว สีน้ำตาลอ่อน เนื้อกรอบ",e:"🧺",sci:"Gyromitra esculenta"},
+      {n:"เห็ดกรวยส้ม",d:"รูปทรงเหมือนกรวย สีส้มสด",e:"🧺",sci:"Cantharellus minor"},
+      {n:"เห็ดผึ้ง",d:"ใต้หมวกเป็นรูคล้ายรวงผึ้ง สีน้ำตาล",e:"🧺",sci:"Phlebopus marginatus"},
+      {n:"เห็ดห้า",d:"สีเข้ม ออกตามโคนต้นหว้า",e:"🧺",sci:"Russula nigricans"},
+      {n:"เห็ดก่อแดง",d:"หมวกแดงสด ผิวแห้งด้าน เนื้อขาวรสจืด",e:"🧺",sci:"Russula emetica var.edible"},
+      {n:"เห็ดก่อขาว",d:"หมวกขาวครีม เนื้อแน่นเปราะ กลิ่นหอมนวล",e:"🧺",sci:"Russula albida"},
+      {n:"เห็ดออรินจิแดง",d:"ก้านอวบหนา หมวกสีแดงน้ำตาล",e:"🍲",sci:"Pleurotus eryngii var.ferulae"},
+      {n:"เห็ดไก่ป่า",d:"สีส้มสดสลับเหลือง ซ้อนเป็นชั้น เนื้อนุ่มคล้ายไก่",e:"🧺",sci:"Laetiporus sulphureus"},
+      {n:"เห็ดถ่าน",d:"สีเทาดำ เนื้อกรอบ กลิ่นหอมดิน",e:"🧺",sci:"Russula anthracina"},
+      {n:"เห็ดนมวัว",d:"สีน้ำตาลอ่อนนวล มีน้ำยางใสเมื่อหัก",e:"🧺",sci:"Lactarius volemus"},
+      {n:"เห็ดแดงน้ำนม",d:"มีน้ำยางขาวขุ่นหนาเมื่อหักครีบ รสจืดมัน",e:"🧺",sci:"Lactarius piperatus"},
+      {n:"เห็ดโคนส้ม",d:"สีส้มอิฐ หมวกมีจุดกระ ครีบสีส้มอ่อน",e:"🧺",sci:"Termitomyces clypeatus"},
+      {n:"เห็ดปลวกจิก",d:"หมวกแหลมเล็ก สีเทาเข้ม พบใต้ต้นจิก",e:"🧺",sci:"Termitomyces microcarpus"},
+      {n:"เห็ดน้ำแป้ง",d:"หมวกสีขาว มีนวลแป้งปกคลุม กลิ่นหอม",e:"🧺",sci:"Russula chloroides"},
+      {n:"เห็ดหมัน",d:"หมวกขาวกลมมน ผิวนวลลื่น ก้านขาวอวบ",e:"🧺",sci:"Russula cyanoxantha"},
+      {n:"เห็ดดิน",d:"สีน้ำตาลดำ ผิวขรุขระ ทรงกลมแบน เนื้อขาวแน่น",e:"🧺",sci:"Scleroderma citrinum"},
+      {n:"เห็ดลมขาว",d:"คล้ายกระด้างแต่สีขาวบริสุทธิ์ เนื้อนุ่มกว่า",e:"🧺",sci:"Lentinus velutinus"},
+      {n:"เห็ดปะการังเหลือง",d:"ทรงพุ่มแตกกิ่งสีเหลืองทอง เนื้อเปราะจืด",e:"🧺",sci:"Ramaria flava"},
+      {n:"เห็ดไก่ป่าเหลือง",d:"คล้ายไก่ป่าส้มแต่สีเหลืองสด รสออกเปรี้ยวเล็กน้อย",e:"🧺",sci:"Laetiporus cremeiporus"},
+      {n:"เห็ดรังนกขาว",d:"ทรงถ้วยเล็กสีขาว มีเม็ดสปอร์ขาวภายใน",e:"🧺",sci:"Crucibulum laeve"},
+      {n:"เห็ดหูเสือ",d:"แผ่นบางสีน้ำตาล ขอบหยักลึก เนื้อกรอบ",e:"🧺",sci:"Auricularia delicata"},
+      {n:"เห็ดพัดทอง",d:"รูปพัดสีเหลืองส้ม ขึ้นตามขอนไม้ผุ",e:"🧺",sci:"Omphalotus olearius"},
+      {n:"เห็ดลินจือป่า",d:"รูปพัดแข็ง สีน้ำตาลเข้มขอบทอง สรรพคุณทางยาสูง",e:"💊",sci:"Ganoderma sinense"},
+      {n:"เห็ดนางรมป่า",d:"สีขาวนวล ก้านสั้น พบตามป่าดิบชื้น",e:"🧺",sci:"Pleurotus pulmonarius"},
+      {n:"เห็ดโคนป่า",d:"เห็ดโคนธรรมชาติที่พบนอกจอมปลวก",e:"🧺",sci:"Termitomyces striatus"},
+      {n:"เห็ดตีนกาง",d:"ก้านแผ่ออกที่โคน หมวกสีน้ำตาลนวล",e:"🧺",sci:"Termitomyces letestui"},
+      {n:"เห็ดจอมปลวกเล็ก",d:"ดอกจิ๋วสีขาว ขึ้นเป็นกระจุกหนาแน่น รสหวานจัด",e:"🧺",sci:"Termitomyces minimus"},
+      {n:"เห็ดครั่ง",d:"สีแดงม่วงเข้ม ก้านแข็ง สีติดมือคล้ายครั่ง",e:"🧺",sci:"Russula cremeacolor"},
+      {n:"เห็ดก่อทอง",d:"หมวกเหลืองเข้มขอบแดง เนื้อขาวแน่น",e:"🧺",sci:"Russula aurata"},
+      {n:"เห็ดไผ่",d:"ขึ้นใต้กอไผ่ หมวกเล็กขาว ก้านเรียว รสหวาน",e:"🧺",sci:"Termitomyces eurhizus"},
+      {n:"เห็ดหน้าวัว",d:"หมวกสีขาวครีม ทรงเว้าหาก้าน เนื้อกรอบ",e:"🧺",sci:"Russula heterophylla"},
+      {n:"เห็ดกุหลาบ",d:"หมวกสีชมพูแดง แตกแฉกคล้ายกลีบกุหลาบ",e:"🧺",sci:"Russula rosea"},
+      {n:"เห็ดนางดำ",d:"สีเทาเข้มจนเกือบดำ เนื้อหนาแน่น",e:"🧺",sci:"Pleurotus cystidiosus"},
+      {n:"เห็ดนมแพะ",d:"สีขาวนวล มียางสีขาวข้น รสมัน",e:"🧺",sci:"Lactarius hygrophoroides"},
+      {n:"เห็ดโคนฟาง",d:"คล้ายเห็ดโคนแต่พบตามกองฟาง",e:"🧺",sci:"Termitomyces heimii"},
+      {n:"เห็ดหัวลิงกินได้",d:"ขนขาวนิ่มยาว กลิ่นคล้ายอาหารทะเล",e:"🍲",sci:"Hericium coralloides"},
+      {n:"เห็ดตับเต่าดำ",d:"สีดำสนิท รูใต้หมวกละเอียดดำ",e:"🧺",sci:"Boletus aereus"},
+      {n:"เห็ดปลวกแดง",d:"สีส้มแดงสด ก้านสีขาวนวล รสหวาน",e:"🧺",sci:"Termitomyces badius"},
+      {n:"เห็ดแตรทอง",d:"ทรงกรวยสีส้มเหลือง ขอบหยักบาน",e:"🧺",sci:"Craterellus cornucopioides"},
+      {n:"เห็ดโคนทราย",d:"พบตามพื้นทราย ก้านยาวรากลึก",e:"🧺",sci:"Termitomyces schimperi"},
+      {n:"เห็ดนางฟ้าภูฐาน",d:"สีเทาเข้ม ดอกหนากว่านางฟ้าปกติ",e:"🍲",sci:"Pleurotus abieticola"},
+      {n:"เห็ดปะการังขาว",d:"แตกกิ่งสีขาวละเอียดคล้ายปะการัง",e:"🧺",sci:"Ramaria stricta"},
+      {n:"เห็ดมันหนู",d:"สีน้ำตาลเทาเล็กจิ๋ว ขึ้นเป็นกลุ่มใหญ่",e:"🧺",sci:"Marasmius oreades"},
+      {n:"เห็ดน้ำหมากขาว",d:"สีขาวบริสุทธิ์ เนื้อเปราะจืด",e:"🧺",sci:"Russula alutacea"},
+      {n:"เห็ดขอนไม้ไผ่",d:"ขึ้นตามซากไผ่ สีขาวบางเหนียว",e:"🧺",sci:"Volvariella bombycina"},
+      {n:"เห็ดไข่เป็ด",d:"สีขาวนวลทรงรี ผิวเรียบ ไม่มีเกล็ดพิษ",e:"🧺",sci:"Amanita ovoidea"},
+      {n:"เห็ดตับเต่าน้ำตาล",d:"สีน้ำตาลอ่อนนวล รูใต้หมวกเหลือง",e:"🧺",sci:"Boletus reticulatus"},
+      {n:"เห็ดมันปูเล็ก",d:"ดอกจิ๋วสีส้ม พบตามพื้นดินชื้น",e:"🧺",sci:"Cantharellus tubaeformis"},
+      {n:"เห็ดก่อส้ม",d:"หมวกสีส้มสว่าง ครีบขาวแน่น",e:"🧺",sci:"Russula xerampelina"},
+      {n:"เห็ดโคนกระโดง",d:"ก้านสูงยาว หมวกสีน้ำตาลเทาจุกแหลม",e:"🧺",sci:"Termitomyces robustus"},
+      {n:"เห็ดขอนไม้มะม่วง",d:"ขึ้นตามตอมะม่วง สีขาวนวลเหนียว",e:"🧺",sci:"Pleurotus florida"},
+      {n:"เห็ดหูหนูเทา",d:"สีเทาโปร่งแสง แผ่นใหญ่หนากว่าหูหนูดำ",e:"🧺",sci:"Auricularia polytricha"},
+      {n:"เห็ดนางรมสีชมพู",d:"สีชมพูเรื่อ ดอกซ้อนชั้น กลิ่นหอมอ่อน",e:"🍲",sci:"Pleurotus salmoneostramineus"},
+      {n:"เห็ดน้ำหมากน้ำตาล",d:"หมวกน้ำตาลสีอ่อน เนื้อขาวรสนวล",e:"🧺",sci:"Russula integra"},
+      {n:"เห็ดนางรมน้ำ",d:"ขึ้นตามขอนไม้ริมน้ำ หมวกสีน้ำตาลครีม",e:"🧺",sci:"Pleurotus cornucopiae"},
+      {n:"เห็ดหอมน้ำตาล",d:"คล้ายเห็ดหอมแต่หมวกบางและสีน้ำตาลเข้มกว่า",e:"🧺",sci:"Lentinula lateritia"},
+      {n:"เห็ดขอนดำ",d:"คล้ายขอนขาวแต่สีน้ำตาลไหม้ ก้านแข็งเหนียว",e:"🧺",sci:"Lentinus tigrinus"},
+      {n:"เห็ดโคนเพลิง",d:"หมวกส้มอมแดง ก้านขาว เนื้อนุ่มหวาน",e:"🧺",sci:"Termitomyces titanicus"},
+      {n:"เห็ดแดงนิ้วมือ",d:"รูปทรงเรียวยาวคล้ายนิ้วมือ สีแดงสด",e:"🧺",sci:"Clavaria vermicularis"},
+      {n:"เห็ดปลวกตาลาว",d:"ก้านสั้นหมวกแบนกว้าง สีเทาอ่อน",e:"🧺",sci:"Termitomyces fuliginosus"},
+      {n:"เห็ดหน้าวัวสีนวล",d:"สีครีมอ่อน ผิวแห้งไม่เมือก",e:"🧺",sci:"Russula parazurea"},
+      {n:"เห็ดปลวกข้าวจ้าว",d:"ก้านขาวเรียวเล็ก หมวกเทาบาง รสหวาน",e:"🧺",sci:"Termitomyces entolomoides"},
+      {n:"เห็ดก่อเหลือง",d:"หมวกเหลืองนวล เนื้อแน่นเปราะ ครีบขาวเรียงชิด",e:"🧺",sci:"Russula claroflava"},
+      {n:"เห็ดก่อขน",d:"หมวกมีขนยาวสีขาวปกคลุม รสเผ็ดอ่อนๆ",e:"🧺",sci:"Russula fellea"}
+    ],
+    toxic: [
+      {n:"เห็ดระโงกหิน",d:"ขาวบริสุทธิ์ คล้ายระโงกกินได้ พิษทำลายตับวาย",e:"💀",sci:"Amanita phalloides"},
+      {n:"เห็ดไข่ตายซาก",d:"สีขาวนวล มีวงแหวนติดแน่น โคนมีถ้วยเล็ก",e:"💀",sci:"Amanita verna"},
+      {n:"เห็ดระโงกตีนตัน",d:"ก้านไม่มีรูพรุน โคนก้านตันและใหญ่",e:"💀",sci:"Amanita exitialis"},
+      {n:"เห็ดคันร่มพิษ",d:"หมวกกว้าง มีเกล็ดสีน้ำตาลกระจัด",e:"💀",sci:"Chlorophyllum molybdites"},
+      {n:"เห็ดหมวกจีน",d:"รูปทรงกรวยแหลม สีน้ำตาลเหลือง มีพิษต่อประสาท",e:"💀",sci:"Galerina marginata"},
+      {n:"เห็ดระโงกสีส้มจุดขาว",d:"Fly Agaric สวยงามแต่มีพิษหลอนประสาท",e:"💀",sci:"Amanita muscaria"},
+      {n:"เห็ดระโงกน้ำตาล",d:"หมวกสีน้ำตาลมีจุดขาวเล็กๆ",e:"💀",sci:"Amanita pantherina"},
+      {n:"เห็ดอามานิตาพิษ",d:"Destroying Angel ขาวสะอาด กินเพียงดอกเดียวก็ถึงฆาต",e:"💀",sci:"Amanita bisporigera"},
+      {n:"เห็ดหิ้งห้อย",d:"เรืองแสงได้ในที่มืด สีส้มเหลือง",e:"💀",sci:"Omphalotus japonicus"},
+      {n:"เห็ดแดงก้านแดง",d:"คล้ายเห็ดน้ำหมากแต่ก้านแดงเข้มและรสขมจัด",e:"💀",sci:"Russula emetica"},
+      {n:"เห็ดพองตอ",d:"ทรงกลมคล้ายเผาะแต่ผิวหนาขรุขระและมีพิษ",e:"💀",sci:"Scleroderma areolatum"},
+      {n:"เห็ดกรวยอ้วก",d:"สีขาว ทรงกรวยลึก กินแล้วอาเจียนรุนแรง",e:"💀",sci:"Lactarius torminosus"},
+      {n:"เห็ดตับเต่าพิษ",d:"เนื้อเปลี่ยนเป็นสีน้ำเงินทันทีที่สัมผัสอากาศ",e:"💀",sci:"Boletus satanas"},
+      {n:"เห็ดน้ำหมึกพิษ",d:"กินร่วมกับแอลกอฮอล์ทำให้หัวใจเต้นผิดจังหวะ",e:"💀",sci:"Coprinopsis atramentaria"},
+      {n:"เห็ดรูระฆัง",d:"หมวกทรงระฆัง สีน้ำตาลเข้ม",e:"💀",sci:"Pholiota squarrosa"},
+      {n:"เห็ดนกยูงพิษ",d:"เกล็ดบนหมวกใหญ่หลุดยาก",e:"💀",sci:"Lepiota aspera"},
+      {n:"เห็ดเกล็ดนิ่ม",d:"มีเกล็ดหลุดง่ายหุ้มทั่วดอก",e:"💀",sci:"Lepiota subincarnata"},
+      {n:"เห็ดนวลขาวพิษ",d:"สีขาวนวลแต่ทำให้เหงื่อออกมากและหัวใจเต้นช้า",e:"💀",sci:"Clitocybe dealbata"},
+      {n:"เห็ดขี้ควาย",d:"ขึ้นตามมูลสัตว์ มีสาร Psilocybin หลอนประสาท",e:"🌀",sci:"Psilocybe cubensis"},
+      {n:"เห็ดขี้วัว",d:"คล้ายเห็ดขี้ควายแต่ดอกเล็กกว่า",e:"🌀",sci:"Panaeolus cyanescens"},
+      {n:"เห็ดถ่านเลือด",d:"คล้ายเห็ดถ่านแต่มีน้ำยางสีแดงซึมออกมา",e:"💀",sci:"Russula sanguinea"},
+      {n:"เห็ดขอนส้ม",d:"สีส้มแป๊ด เนื้อเหนียวคล้ายยาง",e:"💀",sci:"Gymnopilus junonius"},
+      {n:"เห็ดพรมน้ำเงิน",d:"มีแถบสีน้ำเงินที่ขอบหมวก",e:"💀",sci:"Cortinarius caerulescens"},
+      {n:"เห็ดปะการังพิษ",d:"รูปร่างเหมือนปะการังสีเหลืองหรือชมพู",e:"💀",sci:"Ramaria formosa"},
+      {n:"เห็ดขม",d:"รสชาติขมจัดจนกินไม่ได้",e:"💀",sci:"Tylopilus felleus"},
+      {n:"เห็ดสมองวัว",d:"ผิวหมวกยับย่นคล้ายสมอง สีน้ำตาลแดง",e:"💀",sci:"Gyromitra esculenta var.toxic"},
+      {n:"เห็ดลำโพง",d:"หมวกบานคล้ายดอกลำโพง สีขาวขุ่น",e:"💀",sci:"Clitocybe rivulosa"},
+      {n:"เห็ดเหลืองก้านดำ",d:"ก้านสีดำสนิท หมวกสีเหลือง",e:"💀",sci:"Hygrocybe conica"},
+      {n:"เห็ดป่าสีม่วง",d:"สีม่วงสดใสแต่แฝงพิษ",e:"💀",sci:"Cortinarius violaceus"},
+      {n:"เห็ดก้อนหิน",d:"ทรงกลมแข็ง สีเทาดำ",e:"💀",sci:"Scleroderma polyrhizum"},
+      {n:"เห็ดจอมปลวกปลอม",d:"คล้ายเห็ดโคนแต่ไม่มีจุกแหลมและก้านเปราะ",e:"💀",sci:"Leucoagaricus leucothites"},
+      {n:"เห็ดไข่เน่า",d:"ส่งกลิ่นเหม็นรุนแรงคล้ายของเน่า",e:"💀",sci:"Phallus impudicus"},
+      {n:"เห็ดกำมะหยี่สีแดง",d:"ผิวสัมผัสเหมือนผ้ากำมะหยี่",e:"💀",sci:"Cortinarius sanguineus"},
+      {n:"เห็ดหัวเข็มหมุด",d:"ดอกจิ๋วสีเหลืองขึ้นตามใบไม้เน่า",e:"💀",sci:"Marasmius oreades var.toxic"},
+      {n:"เห็ดระโงกตีนตันเทา",d:"คล้ายเห็ดไคแต่มีวงแหวน",e:"💀",sci:"Amanita spissacea"},
+      {n:"เห็ดไฝสีส้ม",d:"มีจุดส้มเล็กๆ กระจายทั่วหมวก",e:"💀",sci:"Cortinarius rubellus"},
+      {n:"เห็ดร่มสีน้ำตาล",d:"มีลายทางจากกลางหมวกถึงขอบ",e:"💀",sci:"Lepiota brunneoincarnata"},
+      {n:"เห็ดปุยฝ้ายพิษ",d:"มีขนสีขาวนุ่มเหมือนฝ้ายแต่มีพิษระคายเคือง",e:"💀",sci:"Inocybe geophylla"},
+      {n:"เห็ดระงาก",d:"คล้ายระโงกขาวแต่มีตุ่มเกล็ดขาวกระจาย",e:"💀",sci:"Amanita virgineoides"},
+      {n:"เห็ดหัวกรวดครีบเหลือง",d:"เหลืองสดสวย ไม่มีถ้วยโคน ก้านมีเกล็ด",e:"💀",sci:"Lepiota cristata"},
+      {n:"เห็ดน้ำหมึกพิษดำ",d:"หมวกเทา ละลายเป็นน้ำดำเมื่อแก่",e:"💀",sci:"Coprinellus disseminatus"},
+      {n:"เห็ดบอน",d:"หมวกกรวยแหลม สีเหลืองน้ำตาล เมือกลื่น คันบวมในคอ",e:"💀",sci:"Entoloma lividum"},
+      {n:"เห็ดแดงก้านแดงจัด",d:"แดงทั้งดอกและก้าน กลิ่นเหม็น รสขมจัด",e:"💀",sci:"Russula nobilis"},
+      {n:"เห็ดกรวยขาวพิษ",d:"สีขาวซีด กลิ่นเหม็นยา ก้านเปราะไม่มีวงแหวน",e:"💀",sci:"Clitocybe phyllophila"},
+      {n:"เห็ดหมวกกลมน้ำตาล",d:"ขึ้นตามไม้ผุ มีวงแหวนชัด พิษทำลายไต",e:"💀",sci:"Conocybe filaris"},
+      {n:"เห็ดสีน้ำเงินพิษ",d:"สีน้ำเงินเข้มจัดทั้งดอก กินแล้วประสาทหลอน",e:"💀",sci:"Cortinarius cyanites"},
+      {n:"เห็ดระโงกหน้าแดง",d:"หมวกขาวแต่มีปื้นสีแดง พิษตับรุนแรง",e:"💀",sci:"Amanita rubescens var.toxic"},
+      {n:"เห็ดเมือกม่วง",d:"สีม่วงสดมีเมือกหนาปกคลุม ระคายเคืองลำไส้",e:"💀",sci:"Cortinarius mucosus"},
+      {n:"เห็ดราสีทอง",d:"สีเหลืองทองสวยบนไม้ผุ พิษสะสมทำลายเม็ดเลือด",e:"💀",sci:"Pholiota flammans"},
+      {n:"เห็ดกรวยน้ำตาลพิษ",d:"ทรงกรวยลึกสีน้ำตาล กลิ่นเหม็นคล้ายซากสัตว์",e:"💀",sci:"Inocybe rimosa"},
+      {n:"เห็ดราปะการังม่วง",d:"สีม่วงเข้มกิ่งก้านหนา ปวดเกร็งช่องท้อง",e:"💀",sci:"Ramaria violaceibrunnea"},
+      {n:"เห็ดก่อดำพิษ",d:"หมวกสีดำสนิท เนื้อเปลี่ยนเป็นแดงเมื่อหัก",e:"💀",sci:"Russula densifolia"},
+      {n:"เห็ดกิ่งไม้ส้ม",d:"กิ่งก้านสีส้มสะท้อนแสง พิษระบบย่อยอาหาร",e:"💀",sci:"Ramaria flava var.toxic"},
+      {n:"เห็ดหมวกโล่พิษ",d:"ทรงคล้ายโล่สีเทาน้ำตาล ก้านแข็งเปราะ",e:"💀",sci:"Entoloma rhodopolium"},
+      {n:"เห็ดระโงกเกล็ดเหลือง",d:"หมวกขาวมีเกล็ดสีเหลืองหนา วงแหวนเหลือง",e:"💀",sci:"Amanita flavipes"},
+      {n:"เห็ดสมองวัวน้ำตาล",d:"สีน้ำตาลอ่อนหยักย่นน้อยกว่า พิษเท่ากัน",e:"💀",sci:"Gyromitra infula"},
+      {n:"เห็ดราสีม่วง",d:"ขึ้นตามพื้นดินชื้น สีม่วงสม่ำเสมอทั้งดอก",e:"💀",sci:"Cortinarius purpurascens"},
+      {n:"เห็ดหน้าวัวจุด",d:"สีขาวมีจุดสีน้ำตาลไหม้กระจาย",e:"💀",sci:"Entoloma sinuatum"},
+      {n:"เห็ดผึ้งสีรุ้ง",d:"คล้ายตับเต่าแต่ผิวเปลี่ยนสีหลายสีเมื่อโดนอากาศ",e:"💀",sci:"Boletus calopus"},
+      {n:"เห็ดโคนปลอม",d:"คล้ายเห็ดโคนแต่ไม่มีจุกแหลมและก้านกลวง",e:"💀",sci:"Leucoagaricus naucinus"},
+      {n:"เห็ดนางรมพิษ",d:"สีขาวซีด ก้านยาวมีวงแหวน (นางรมจริงไม่มีวงแหวน)",e:"💀",sci:"Omphalotus illudens"},
+      {n:"เห็ดสีม่วงเกล็ด",d:"หมวกม่วงมีเกล็ดสีดำ พิษประสาท",e:"💀",sci:"Cortinarius traganus"},
+      {n:"เห็ดร่มยักษ์พิษ",d:"ดอกใหญ่มาก หมวกขาวจุดน้ำตาล วงแหวนหลุดง่าย",e:"💀",sci:"Macrolepiota venenata"},
+      {n:"เห็ดระโงกน้ำตาลพิษ",d:"หมวกน้ำตาลมีเกล็ดขาว ถ้วยโคนใหญ่",e:"💀",sci:"Amanita fulva var.toxic"},
+      {n:"เห็ดดินดำพิษ",d:"สีดำสนิทผิวขรุขระ กลิ่นเหม็นสารเคมี",e:"💀",sci:"Scleroderma verrucosum"},
+      {n:"เห็ดนางนวลขาวพิษ",d:"สีขาวบางใส กลิ่นเหม็นเปรี้ยว",e:"💀",sci:"Clitocybe cerussata"},
+      {n:"เห็ดก่อลาย",d:"หมวกมีลายแตกลายงาสีน้ำตาลแดง",e:"💀",sci:"Cortinarius orellanus"},
+      {n:"เห็ดขอนไม้ลาย",d:"ขึ้นบนไม้มีลายจุดทั่วหมวก พิษอาเจียน",e:"💀",sci:"Hypholoma fasciculare"},
+      {n:"เห็ดคัน",d:"สีเหลืองหม่นมีเมือก สัมผัสแล้วคันผิวหนังอย่างแรง",e:"💀",sci:"Lactarius chrysorrheus"},
+      {n:"เห็ดกระดิ่งพิษ",d:"ทรงระฆังคว่ำสีน้ำตาล ก้านยาวเรียว",e:"💀",sci:"Conocybe tenera"},
+      {n:"เห็ดสมองวัวขาว",d:"สีขาวหยักย่นคล้ายสมอง พิษร้ายแรง",e:"💀",sci:"Gyromitra californica"},
+      {n:"เห็ดระโงกแดงพิษ",d:"หมวกแดงสดมีวงแหวนและถ้วยโคน",e:"💀",sci:"Amanita flavorubescens"},
+      {n:"เห็ดก่อเลือด",d:"เมื่อหักจะมีน้ำยางสีแดงข้นไหลออกมา",e:"💀",sci:"Lactarius sanguifluus var.toxic"},
+      {n:"เห็ดตับเต่าขาวพิษ",d:"สีขาวนวลรูใต้หมวกขาว พิษตับ",e:"💀",sci:"Boletus legaliae"},
+      {n:"เห็ดโคนเทียม",d:"ก้านนิ่มหมวกแบนไม่มีจุก รสขม",e:"💀",sci:"Amanita farinosa"},
+      {n:"เห็ดนางรมทองพิษ",d:"สีเหลืองทองแต่ก้านมีขนแข็งและวงแหวน",e:"💀",sci:"Phyllotopsis nidulans"},
+      {n:"เห็ดไข่เป็ดพิษ",d:"สีขาวรูปรีแต่มีวงแหวนที่ก้าน",e:"💀",sci:"Amanita phalloides var.alba"},
+      {n:"เห็ดปลวกเหลืองพิษ",d:"สีเหลืองซีดรสขมจัด",e:"💀",sci:"Leucoagaricus rubrotinctus"},
+      {n:"เห็ดก่อลายจุด",d:"หมวกขาวจุดแดง รสเผ็ดแสบลิ้น",e:"💀",sci:"Russula sardonia"},
+      {n:"เห็ดขอนไม้ม่วงพิษ",d:"สีม่วงคล้ำขึ้นตามซากไม้",e:"💀",sci:"Cortinarius iodes"},
+      {n:"เห็ดโคนน้ำตาลพิษ",d:"คล้ายเห็ดโคนแต่สีน้ำตาลเข้มและรสขม",e:"💀",sci:"Amanita umbrinolutea"},
+      {n:"เห็ดผึ้งสีเลือด",d:"เมื่อตัดเนื้อจะเป็นสีแดงก่ำคล้ายเลือด",e:"💀",sci:"Boletus erythropus"},
+      {n:"เห็ดพรมน้ำเงินเข้ม",d:"สีน้ำเงินเข้มมีผิวมันวาว พิษต่อไต",e:"💀",sci:"Cortinarius cyanites var.dark"},
+      {n:"เห็ดถ้วยส้ม",d:"รูปทรงถ้วยสีส้มสด บางชนิดมีพิษ",e:"💀",sci:"Aleuria aurantia var.toxic"},
+      {n:"เห็ดแตรสีดำ",d:"รูปทรงแตร สีดำสนิท พิษซ่อนเร้น",e:"💀",sci:"Craterellus cornucopioides var.toxic"},
+      {n:"เห็ดปะการังแดง",d:"สีแดงปนชมพู กิ่งก้านแหลมคม",e:"💀",sci:"Ramaria botrytis var.toxic"},
+      {n:"เห็ดแดงรากยาว",d:"สีแดงสด ก้านยาวลงดินลึก เนื้อขม",e:"💀",sci:"Russula torulosa"}
+    ],
+    months: [
+      {m:"มกราคม",d:"อากาศเย็น ความชื้นต่ำ เห็ดป่าส่วนมากหยุดพัก ยกเว้นเห็ดที่เพาะเลี้ยงในที่ร่มชื้น เช่น เห็ดหอม เห็ดนางฟ้า"},
+      {m:"กุมภาพันธ์",d:"อุณหภูมิเริ่มสูงขึ้น เห็ดหอมและแชมปิญองเพาะเลี้ยงยังให้ผลดี ป่าแห้งจัด เห็ดป่าแทบไม่พบ"},
+      {m:"มีนาคม",d:"อากาศร้อนจัด ตามริมห้วยอาจพบเห็ดนางรมได้ เห็ดเพาะเลี้ยงในโรงเรือนยังคงให้ผลผลิต"},
+      {m:"เมษายน",d:"หน้าร้อนจัด เห็ดแทบไม่ออกยกเว้นกลุ่มเห็ดหูหนูตามไม้ผุที่มีความชื้นสะสมสูง"},
+      {m:"พฤษภาคม",d:"เริ่มเข้าสู่ฤดูฝน เห็ดเผาะเริ่มออกมากที่สุด ตามด้วยเห็ดโคนและเห็ดระโงก"},
+      {m:"มิถุนายน",d:"ฝนตกชุกต่อเนื่อง เห็ดโคน เห็ดน้ำหมาก และเห็ดดาวเรืองเริ่มกระจายตัวเต็มพื้นที่ป่า"},
+      {m:"กรกฎาคม",d:"กลางฤดูฝน ช่วงพีคของเห็ดระโงก (ทั้งกินได้และพิษ) เห็ดมันปู และเห็ดตับเต่าเริ่มออกดอกใหญ่"},
+      {m:"สิงหาคม",d:"ฝนตกหนัก เห็ดไค เห็ดดิน และเห็ดกลุ่มอามานิตาออกเยอะมาก ต้องระวังเห็ดพิษปนเป็นพิเศษ"},
+      {m:"กันยายน",d:"ปลายฤดูฝน เห็ดผึ้งและเห็ดโคนยังมีอยู่ตามโคนต้นไม้ใหญ่ เห็ดเผาะเริ่มมีเปลือกหนาขึ้น"},
+      {m:"ตุลาคม",d:"ฝนสั่งฟ้า ความชื้นยังสูงแต่เริ่มมีลมหนาว เห็ดเผาะสิรินธรและเห็ดโคนรอบสุดท้ายเริ่มออก"},
+      {m:"พฤศจิกายน",d:"ต้นฤดูหนาว เห็ดนางฟ้าและเห็ดนางรมเพาะเลี้ยงจะออกได้ดี ส่วนเห็ดป่าจะเริ่มหมดไป"},
+      {m:"ธันวาคม",d:"หน้าหนาว เห็ดเมืองหนาว เช่น เห็ดหอมและเห็ดแชมปิญอง เจริญเติบโตได้ดีที่สุดในพื้นที่สูง"}
+    ]
+  },
+
+  // ===== NUTRITION DB =====
+  nutriDB: {
+    "เห็ดฟาง":     {cal:28,  protein:3.2, carb:4.2, fat:0.3, fiber:1.8},
+    "เห็ดนางฟ้า":  {cal:25,  protein:2.8, carb:4.0, fat:0.6, fiber:1.2},
+    "เห็ดนางรม":   {cal:33,  protein:3.3, carb:5.1, fat:0.4, fiber:2.3},
+    "เห็ดหอม":     {cal:34,  protein:2.2, carb:6.8, fat:0.5, fiber:3.0},
+    "เห็ดหูหนู":   {cal:20,  protein:0.5, carb:4.2, fat:0.1, fiber:5.1},
+    "เห็ดเข็มทอง": {cal:37,  protein:2.7, carb:7.0, fat:0.3, fiber:2.7},
+    "เห็ดออรินจิ":  {cal:35,  protein:3.3, carb:6.0, fat:0.5, fiber:2.3},
+    "เห็ดแชมปิญอง":{cal:22,  protein:3.1, carb:3.3, fat:0.3, fiber:1.0},
+    "เห็ดหัวลิง":  {cal:35,  protein:2.5, carb:6.0, fat:0.5, fiber:2.0},
+    "เห็ดโคน":     {cal:30,  protein:4.2, carb:3.8, fat:1.1, fiber:2.3},
+    "เห็ดหลินจือ": {cal:15,  protein:1.5, carb:2.0, fat:0.2, fiber:3.5},
+    "เห็ดมันปู":   {cal:38,  protein:1.8, carb:7.5, fat:0.6, fiber:3.8},
+    "เห็ดตับเต่า":  {cal:40,  protein:3.5, carb:5.5, fat:0.8, fiber:2.5},
+    "เห็ดไมตาเกะ": {cal:31,  protein:2.0, carb:6.6, fat:0.2, fiber:2.7},
+    "default":      {cal:22,  protein:2.5, carb:3.3, fat:0.3, fiber:1.8}
+  },
+
+  getNutri(name) {
+    return this.nutriDB[name] || this.nutriDB['default'];
+  },
+
+  // ===== BENEFITS DB =====
+  benefitsDB: {
+    "เห็ดหลินจือ": [{icon:"🛡️",text:"เสริมภูมิคุ้มกัน เบต้ากลูแคนกระตุ้นเซลล์ NK ต้านมะเร็ง"},{icon:"😴",text:"ลดความเครียด ปรับอารมณ์ ส่งเสริมการนอนหลับ"},{icon:"💊",text:"ไตรเทอร์ปีนปกป้องตับ ลดการอักเสบ"},{icon:"🫀",text:"ควบคุมความดันโลหิตและน้ำตาลในเลือด"}],
+    "เห็ดหอม":     [{icon:"🧬",text:"เลนติแนนกระตุ้นภูมิคุ้มกัน ใช้ร่วมรักษามะเร็งในญี่ปุ่น"},{icon:"❤️",text:"Eritadenine ลดคอเลสเตอรอลในเลือด"},{icon:"☀️",text:"แหล่งวิตามิน D2 ที่หายากในอาหารจากพืช"},{icon:"🦠",text:"ต้านเชื้อไวรัสและแบคทีเรียหลายชนิด"}],
+    "เห็ดหูหนู":   [{icon:"🩸",text:"เหล็กสูงมาก ช่วยสร้างเม็ดเลือดแดง แก้โลหิตจาง"},{icon:"🫀",text:"สารลดความหนืดเลือด ลดความเสี่ยงหลอดเลือด"},{icon:"🦴",text:"แคลเซียมและวิตามิน K บำรุงกระดูก"},{icon:"💊",text:"แพทย์จีนใช้บำรุงตับ ปอด และแก้ไอ"}],
+    "เห็ดโคน":     [{icon:"💪",text:"โปรตีนสูงมาก เหมาะสำหรับเด็กและผู้ออกกำลังกาย"},{icon:"🦠",text:"มีสารต้านเชื้อโรคตามธรรมชาติ"},{icon:"⚡",text:"วิตามิน B สูง ให้พลังงานอย่างมีประสิทธิภาพ"},{icon:"🌿",text:"ไฟเบอร์สูง ดีต่อสุขภาพลำไส้"}],
+    "default":      [{icon:"💪",text:"โปรตีนช่วยบำรุงกล้ามเนื้อและซ่อมแซมเนื้อเยื่อ"},{icon:"🛡️",text:"เบต้ากลูแคนเสริมภูมิคุ้มกันตามธรรมชาติ"},{icon:"🌿",text:"ใยอาหารช่วยระบบย่อยและลำไส้สุขภาพดี"},{icon:"⚡",text:"วิตามิน B-complex ให้พลังงานและบำรุงประสาท"}]
+  },
+
+  getBenefits(name) {
+    return this.benefitsDB[name] || this.benefitsDB['default'];
+  },
+
+  // ===== COOKING DB =====
+  cookingDB: {
+    "เห็ดหลินจือ": [{icon:"🍵",text:"ต้มชา: หั่นบาง ต้ม 20-30 นาที ดื่มวันละ 1-2 แก้ว"},{icon:"💊",text:"มีจำหน่ายในรูปแคปซูลและผงสกัด"},{icon:"⚠️",text:"ไม่ควรใช้ร่วมกับยาละลายลิ่มเลือด ปรึกษาแพทย์ก่อน"}],
+    "เห็ดหอม":     [{icon:"🍜",text:"ใส่ซุป ราเมน ผัด หรือตากแห้งเก็บได้นาน"},{icon:"♨️",text:"ก้านแข็งใช้ต้มทำน้ำซุปได้ดีมาก"},{icon:"🌬️",text:"แห้งแช่น้ำอุ่น 20 นาที เก็บได้ 6-12 เดือน"}],
+    "เห็ดหูหนู":   [{icon:"🥗",text:"เหมาะทำยำ ผัด ต้มยำ ก๋วยเตี๋ยว"},{icon:"💧",text:"แช่น้ำให้ฟูก่อนใช้งาน ล้างให้สะอาด"},{icon:"❄️",text:"สดเก็บตู้เย็น 3-5 วัน แห้งเก็บได้ 1 ปี"}],
+    "default":      [{icon:"🍳",text:"ปรุงให้สุกทุกครั้งก่อนรับประทาน"},{icon:"❄️",text:"เก็บในตู้เย็น 3-5 วัน หรือแช่แข็ง 1-2 เดือน"},{icon:"🌿",text:"เหมาะสำหรับผัด แกง ต้ม ย่าง ซุป"}]
+  },
+
+  getCooking(name) {
+    return this.cookingDB[name] || this.cookingDB['default'];
+  },
+
+  // ===== TOXIC DETAIL DB =====
+  toxicDB: {
+    "เห็ดระโงกหิน": {
+      symptoms:[{text:"คลื่นไส้ อาเจียน ท้องเสียรุนแรง ปวดท้องบิด",time:"6-24 ชั่วโมงหลังกิน"},{text:"ระยะสงบ: อาการดีขึ้นชั่วคราว หลายคนเข้าใจว่าหาย",time:"24-48 ชั่วโมง"},{text:"ตับวายเฉียบพลัน: ตัวเหลือง ตาเหลือง ปัสสาวะสีเข้ม",time:"48-96 ชั่วโมง"},{text:"ไตวาย ความดันต่ำ หัวใจเต้นผิดจังหวะ อาจถึงแก่ชีวิต",time:"96+ ชั่วโมง"}],
+      firstAid:{steps:["โทร 1669 ทันที — เป็นเรื่องเร่งด่วนระดับวิกฤต","นำตัวอย่างเห็ดหรือภาพถ่ายไปด้วยเสมอ","แจ้งเวลาที่รับประทาน ปริมาณ และอาการทั้งหมด","ไม่ต้องรอให้อาการรุนแรงก่อน เพราะระยะสงบทำให้เข้าใจผิด","แพทย์อาจให้ยา N-acetylcysteine หรือล้างไต"],warning:"⛔ เห็ดพิษอันตรายที่สุดในโลก ความตายอาจเกิดในวันที่ 3-7 แม้อาการดูเหมือนดีขึ้น ห้ามชะล่าใจ"}
+    },
+    "เห็ดระโงกสีส้มจุดขาว": {
+      symptoms:[{text:"ปวดหัวรุนแรง เวียนศีรษะ สูญเสียการทรงตัว",time:"30 นาที - 2 ชั่วโมง"},{text:"หลอนประสาท เห็นภาพ ได้ยินเสียงที่ไม่มี สับสน",time:"1-3 ชั่วโมง"},{text:"น้ำลายไหลมาก เหงื่อออก ชีพจรช้า",time:"2-4 ชั่วโมง"},{text:"กรณีรุนแรง: หมดสติ ชัก หยุดหายใจ",time:"4+ ชั่วโมง"}],
+      firstAid:{steps:["โทร 1669 ทันที","จับผู้ป่วยนอนตะแคงป้องกันสำลัก","ไม่ให้ผู้ป่วยขับรถหรืออยู่คนเดียว","แพทย์อาจให้ยา Atropine เป็นยาแก้พิษ","เก็บตัวอย่างเห็ดไว้ให้แพทย์ตรวจ"],warning:"⛔ สาร Ibotenic acid และ Muscimol ทำให้ระบบประสาทผิดปกติ ผู้ป่วยอาจดูร่าเริงแต่อยู่ในอันตราย"}
+    },
+    "เห็ดขี้ควาย": {
+      symptoms:[{text:"อารมณ์เปลี่ยน วิตกกังวล หัวใจเต้นเร็ว",time:"20-60 นาที"},{text:"หลอนประสาท เห็นสี รูปร่างที่ไม่มีจริง",time:"1-6 ชั่วโมง"},{text:"สับสน ตื่นตระหนก ควบคุมตัวเองไม่ได้",time:"1-6 ชั่วโมง"},{text:"อาจเกิด Flashback ซ้ำๆ แม้หยุดกินแล้ว",time:"หลายสัปดาห์ต่อมา"}],
+      firstAid:{steps:["พาออกจากสภาพแวดล้อมที่กระตุ้น ไปอยู่ที่เงียบ","พูดคุยด้วยน้ำเสียงสงบ","ไม่ควรปล่อยให้อยู่คนเดียวเด็ดขาด","หากชัก หัวใจเต้นผิดปกติ หรือหมดสติ โทร 1669","สาร Psilocybin ผิดกฎหมายในประเทศไทย"],warning:"⛔ การครอบครองหรือจำหน่ายเห็ดขี้ควายมีโทษจำคุกสูงสุดถึง 5 ปีตามกฎหมายไทย"}
+    },
+    "เห็ดน้ำหมึกพิษ": {
+      symptoms:[{text:"ใบหน้าแดงวูบวาบ คัน ร้อนผิวหนัง",time:"30 นาที หลังดื่มแอลกอฮอล์"},{text:"คลื่นไส้ อาเจียน ปวดหัวรุนแรง",time:"30-60 นาที"},{text:"หัวใจเต้นเร็ว ความดันเลือดต่ำ เหงื่อออกมาก",time:"1-3 ชั่วโมง"}],
+      firstAid:{steps:["หยุดดื่มแอลกอฮอล์ทันที อาการจะค่อยๆ ดีขึ้น","ดื่มน้ำเปล่ามากๆ เพื่อเจือจางพิษ","นอนพัก หลีกเลี่ยงออกกำลังกาย","หากหัวใจเต้นผิดปกติรุนแรง โทร 1669","งดแอลกอฮอล์ทุกชนิดอย่างน้อย 5 วัน"],warning:"⛔ สาร Coprine ทำหน้าที่คล้ายยา Disulfiram แม้ดื่มแอลกอฮอล์เพียงเล็กน้อยก็ทำให้อาการรุนแรง"}
+    },
+    "default": {
+      symptoms:[{text:"คลื่นไส้ อาเจียน ปวดท้องรุนแรง",time:"ภายใน 30 นาที - 2 ชั่วโมง"},{text:"ท้องเสีย อ่อนเพลีย เวียนศีรษะ",time:"1-6 ชั่วโมง"},{text:"อาจมีอาการตับ-ไตวายในกรณีรุนแรง",time:"6-24 ชั่วโมง"},{text:"ชีพจรเต้นผิดจังหวะ หายใจลำบาก",time:"กรณีพิษร้ายแรง"}],
+      firstAid:{steps:["หยุดรับประทานทันที เก็บตัวอย่างเห็ดไว้ให้แพทย์ตรวจ","โทรสายด่วนพิษวิทยา 1367 หรือ 1669 ทันที","ไม่ควรบังคับให้อาเจียนเองโดยไม่มีคำแนะนำแพทย์","จดเวลาที่รับประทาน ปริมาณ และอาการที่เกิดขึ้น","นำผู้ป่วยส่งโรงพยาบาลโดยเร็วที่สุด"],warning:"⛔ ห้ามดื่มนม น้ำมะพร้าว หรือสมุนไพรใดๆ โดยไม่ได้รับคำสั่งจากแพทย์"}
+    }
+  },
+
+  getToxic(name) {
+    return this.toxicDB[name] || this.toxicDB['default'];
+  },
+
+  // ===== INIT =====
+  async init() {
+    const btn = document.getElementById('splash-btn');
+    const bar = document.getElementById('splash-progress-bar');
+    let prog = 0;
+    const progTimer = setInterval(() => {
+      prog = Math.min(prog + 1.5, 88);
+      bar.style.width = prog + '%';
+    }, 80);
+    try {
+      this.model = await tmImage.load(
+        "https://teachablemachine.withgoogle.com/models/AuukXQ46A/model.json",
+        "https://teachablemachine.withgoogle.com/models/AuukXQ46A/metadata.json"
+      );
+      this.modelReady = true;
+    } catch(e) {
+      console.warn("Model load failed:", e);
+      this.modelReady = false;
+    }
+    clearInterval(progTimer);
+    bar.style.width = '100%';
+    setTimeout(() => {
+      btn.textContent = this.modelReady ? '🍄 เริ่มใช้งาน' : '⚠️ โหลด AI ล้มเหลว — เริ่มใช้งาน';
+      btn.disabled = false;
+    }, 300);
+    this.renderSeason();
+    this.renderHome();
+    this.renderInfo('safe');
+    this.renderHistory();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') this.stopCamera();
+      else if (document.visibilityState === 'visible' && this.currentPage === 'scan') this.startCamera();
+    });
+  },
+
+  async startApp() {
+    this.sfx.click();
+    const splash = document.getElementById('splash');
+    splash.style.opacity = '0';
+    setTimeout(() => { splash.style.display = 'none'; }, 500);
+    this.nav('home');
+  },
+
+  // ===== CAMERA =====
+  async startCamera() {
+    if (this.isLive) return;
+    if (!this.modelReady) {
+      document.getElementById('scan-label').textContent = '⚠️ AI MODEL ไม่พร้อม — อัปโหลดรูปแทน';
+      return;
+    }
+    this.toast('🎥 กำลังเปิดกล้อง...', true, 0);
+    try {
+      this.webcam = new tmImage.Webcam(480, 480, false);
+      await this.webcam.setup({ facingMode: 'environment' });
+      await this.webcam.play();
+      const target = document.getElementById('webcam-target');
+      target.innerHTML = '';
+      target.appendChild(this.webcam.canvas);
+      this.webcam.canvas.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+      document.getElementById('img-preview').style.display = 'none';
+      document.getElementById('webcam-target').style.display = 'block';
+      document.getElementById('btn-snap').style.display = 'block';
+      document.getElementById('btn-reset').classList.add('hidden');
+      document.getElementById('scan-label').textContent = '🎥 LIVE · AI READY';
+      this.isLive = true;
+      this.loopRunning = true;
+      this.runLoop();
+      this.hideToast();
+    } catch(e) {
+      console.error("Camera error:", e);
+      this.hideToast();
+      document.getElementById('scan-label').textContent = '📁 อัปโหลดรูปภาพ';
+      document.getElementById('cam-status').textContent = '⚠️ ไม่สามารถเปิดกล้องได้ — ใช้อัปโหลดรูปแทน';
+      document.getElementById('cam-status').style.opacity = '1';
+    }
+  },
+
+  stopCamera() {
+    this.isLive = false;
+    this.loopRunning = false;
+    if (this.webcam) {
+      try {
+        this.webcam.stop();
+        if (this.webcam.stream) this.webcam.stream.getTracks().forEach(t => t.stop());
+      } catch(e) {}
+      this.webcam = null;
+    }
+    const target = document.getElementById('webcam-target');
+    if (target) target.innerHTML = '';
+  },
+
+  runLoop() {
+    if (!this.loopRunning || !this.isLive || !this.webcam) return;
+    try { this.webcam.update(); } catch(e) {}
+    requestAnimationFrame(() => this.runLoop());
+  },
+
+  // ===== CAPTURE IMAGE FOR HISTORY =====
+  captureImageDataUrl(source) {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 300; canvas.height = 300;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(source, 0, 0, 300, 300);
+      return canvas.toDataURL('image/jpeg', 0.5);
+    } catch(e) { return null; }
+  },
+
+  // ===== SHUTTER =====
+  async shutter() {
+    if (!this.isLive || !this.webcam) { this.toast('⚠️ กล้องยังไม่พร้อม'); return; }
+    if (!this.model) { this.toast('⚠️ AI Model ยังไม่พร้อม'); return; }
+    this.sfx.shutter();
+    document.getElementById('btn-snap').disabled = true;
+    this.toast('🤖 กำลังวิเคราะห์...', true, 0);
+    // Capture snapshot for history
+    this.currentImageDataUrl = this.captureImageDataUrl(this.webcam.canvas);
+    try {
+      const pred = await this.model.predict(this.webcam.canvas);
+      const best = pred.reduce((a, b) => a.probability > b.probability ? a : b);
+      this.hideToast();
+      this.showResult(best);
+    } catch(e) {
+      console.error("Predict error:", e);
+      this.hideToast();
+      this.toast('❌ วิเคราะห์ไม่ได้ กรุณาลองใหม่');
+    }
+    document.getElementById('btn-snap').disabled = false;
+  },
+
+  async handleUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!this.model) { this.toast('⚠️ AI Model ยังไม่พร้อม'); return; }
+    this.sfx.click();
+    this.stopCamera();
+    const img = document.getElementById('img-preview');
+    img.src = URL.createObjectURL(file);
+    img.style.display = 'block';
+    document.getElementById('webcam-target').style.display = 'none';
+    document.getElementById('scan-label').textContent = '📷 รูปที่อัปโหลด';
+    this.toast('🤖 กำลังวิเคราะห์...', true, 0);
+    img.onload = async () => {
+      this.currentImageDataUrl = this.captureImageDataUrl(img);
+      try {
+        const pred = await this.model.predict(img);
+        const best = pred.reduce((a, b) => a.probability > b.probability ? a : b);
+        this.hideToast();
+        this.showResult(best);
+      } catch(ex) {
+        console.error("Upload predict error:", ex);
+        this.hideToast();
+        this.toast('❌ วิเคราะห์รูปไม่ได้ กรุณาลองรูปอื่น');
+      }
+    };
+    e.target.value = '';
+  },
+
+  // ===== IS TOXIC CHECK =====
+  checkToxic(name) {
+    const toxicKw = ["พิษ","หิน","ซาก","ตีนตัน","ขี้ควาย","ขี้วัว","สมอง","อามานิตา","ตายซาก","ปลอม","ระงาก","บอน","เลือด","ขม","คัน","ขี้วัว","ปลอม","ทองพิษ","เทียม","น้ำหมึกพิษ","กรวยอ้วก"];
+    if (toxicKw.some(k => name.includes(k))) return true;
+    return this.data.toxic.some(t => t.n === name);
+  },
+
+  // ===== SHOW RESULT =====
+  showResult(res) {
+    const isToxic = this.checkToxic(res.className);
+    isToxic ? this.sfx.warn() : this.sfx.success();
+    if (!isToxic) setTimeout(() => this.confetti(), 200);
+
+    this.currentResult = { name: res.className, isToxic, prob: res.probability };
+    const all = [...this.data.safe, ...this.data.toxic];
+    const baseInfo = all.find(x => x.n === res.className) || all.find(x => res.className.includes(x.n) || x.n.includes(res.className));
+
+    // --- Hero ---
+    const hero = document.getElementById('rp-hero');
+    hero.className = 'rp-hero ' + (isToxic ? 'toxic' : 'safe');
+
+    // Particles
+    const particles = document.getElementById('rp-particles');
+    particles.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle ' + (isToxic ? 'toxic' : 'safe');
+      p.style.cssText = `width:${8+Math.random()*16}px;height:${8+Math.random()*16}px;left:${Math.random()*90}%;top:${20+Math.random()*60}%;animation-delay:${Math.random()*2}s;animation-duration:${3+Math.random()*2}s`;
+      particles.appendChild(p);
+    }
+
+    // Badge & icon
+    document.getElementById('rp-badge').innerHTML = isToxic ? '⚠️ DANGER · อันตราย มีพิษ' : '✅ SAFE · กินได้ ปลอดภัย';
+    document.getElementById('rp-badge').className = 'rp-badge ' + (isToxic ? 'toxic' : 'safe');
+
+    const iconWrap = document.getElementById('rp-icon-wrap');
+    if (isToxic) {
+      iconWrap.innerHTML = `<div class="rp-toxic-icon">☠️</div>`;
+    } else {
+      iconWrap.innerHTML = `<div class="rp-safe-icon">✅</div>`;
+    }
+
+    document.getElementById('rp-name').textContent = res.className;
+    document.getElementById('rp-sciname').textContent = baseInfo ? (baseInfo.sci || '') : '';
+    document.getElementById('rp-desc').textContent = baseInfo ? baseInfo.d : (isToxic ? 'เห็ดชนิดนี้มีพิษ ห้ามรับประทานโดยเด็ดขาด' : 'เห็ดชนิดนี้รับประทานได้ มีคุณค่าทางโภชนาการสูง');
+    document.getElementById('rp-conf').textContent = (res.probability * 100).toFixed(1) + '%';
+
+    // Photo thumb in result
+    const photoChip = document.getElementById('rp-photo-chip');
+    if (this.currentImageDataUrl) {
+      document.getElementById('rp-photo-thumb').src = this.currentImageDataUrl;
+      photoChip.style.display = 'block';
+    } else {
+      photoChip.style.display = 'none';
+    }
+
+    // --- Build body ---
+    const body = document.getElementById('rp-body');
+    body.innerHTML = '';
+
+    if (!isToxic) {
+      // STATUS BANNER - SAFE
+      body.innerHTML += `
+        <div class="safe-banner">
+          <div class="safe-banner-icon">🛡️</div>
+          <div class="safe-banner-text">
+            <div class="title">ปลอดภัย รับประทานได้</div>
+            <div class="sub">AI วิเคราะห์แล้ว ความมั่นใจ ${(res.probability*100).toFixed(1)}% · ยืนยันกับผู้เชี่ยวชาญก่อนรับประทานจริง</div>
+          </div>
+        </div>`;
+
+      // NUTRITION (dark card)
+      const n = this.getNutri(res.className);
+      const total = n.protein + n.carb + n.fat + n.fiber;
+      body.innerHTML += `
+        <div class="nutri-hero">
+          <div class="nutri-hero-header">
+            <div class="nutri-hero-icon">🥗</div>
+            <div><div class="nutri-hero-title">คุณค่าทางโภชนาการ</div>
+            <div class="nutri-hero-sub">ต่อ 100 กรัม (น้ำหนักสด)</div></div>
+          </div>
+          <div class="nutri-grid-hero">
+            <div class="nutri-item"><div class="nval">${n.cal}<span class="nunit">kcal</span></div><div class="nlbl">พลังงาน</div></div>
+            <div class="nutri-item"><div class="nval">${n.protein}<span class="nunit">g</span></div><div class="nlbl">โปรตีน</div></div>
+            <div class="nutri-item"><div class="nval">${n.carb}<span class="nunit">g</span></div><div class="nlbl">คาร์โบไฮเดรต</div></div>
+            <div class="nutri-item"><div class="nval">${n.fiber}<span class="nunit">g</span></div><div class="nlbl">ใยอาหาร</div></div>
+          </div>
+          <div class="nutri-bar-section" id="nutri-bars-wrap">
+            <div class="nutri-bar-row"><div class="nutri-bar-label">โปรตีน</div><div class="nutri-bar-track"><div class="nutri-bar-fill protein" style="width:0%" data-w="${Math.min(n.protein/total*100,100).toFixed(0)}%"></div></div><div class="nutri-bar-pct">${n.protein}g</div></div>
+            <div class="nutri-bar-row"><div class="nutri-bar-label">คาร์บ</div><div class="nutri-bar-track"><div class="nutri-bar-fill carb" style="width:0%" data-w="${Math.min(n.carb/total*100,100).toFixed(0)}%"></div></div><div class="nutri-bar-pct">${n.carb}g</div></div>
+            <div class="nutri-bar-row"><div class="nutri-bar-label">ไขมัน</div><div class="nutri-bar-track"><div class="nutri-bar-fill fat" style="width:0%" data-w="${Math.min(n.fat/total*100,100).toFixed(0)}%"></div></div><div class="nutri-bar-pct">${n.fat}g</div></div>
+            <div class="nutri-bar-row"><div class="nutri-bar-label">ใยอาหาร</div><div class="nutri-bar-track"><div class="nutri-bar-fill fiber" style="width:0%" data-w="${Math.min(n.fiber/total*100,100).toFixed(0)}%"></div></div><div class="nutri-bar-pct">${n.fiber}g</div></div>
+          </div>
+          <div class="nutri-note">ค่าโภชนาการโดยประมาณ อาจแตกต่างตามแหล่งปลูกและฤดูกาล</div>
+        </div>`;
+
+      // Animate bars after insert
+      setTimeout(() => {
+        document.querySelectorAll('.nutri-bar-fill[data-w]').forEach(b => {
+          b.style.width = b.getAttribute('data-w');
+        });
+      }, 100);
+
+      // Benefits
+      const benefits = this.getBenefits(res.className);
+      body.innerHTML += `
+        <div class="rp-section">
+          <div class="rp-section-header"><div class="rp-section-icon green">✨</div><div class="rp-section-title">ประโยชน์ต่อสุขภาพ</div></div>
+          <div class="rp-section-body"><div class="benefit-list">${benefits.map(b=>`<div class="benefit-item"><div class="benefit-icon">${b.icon}</div><div>${b.text}</div></div>`).join('')}</div></div>
+        </div>`;
+
+      // Cooking
+      const cooking = this.getCooking(res.className);
+      body.innerHTML += `
+        <div class="rp-section">
+          <div class="rp-section-header"><div class="rp-section-icon blue">👨‍🍳</div><div class="rp-section-title">วิธีปรุงและเก็บรักษา</div></div>
+          <div class="rp-section-body"><div class="benefit-list">${cooking.map(c=>`<div class="benefit-item"><div class="benefit-icon">${c.icon}</div><div>${c.text}</div></div>`).join('')}</div></div>
+        </div>`;
+
+    } else {
+      // STATUS BANNER - TOXIC
+      body.innerHTML += `
+        <div class="toxic-banner">
+          <div class="toxic-banner-icon">☠️</div>
+          <div class="toxic-banner-text">
+            <div class="title">อันตราย! ห้ามรับประทาน</div>
+            <div class="sub">เห็ดชนิดนี้มีพิษ อาจถึงแก่ชีวิต หากกินแล้วโทร 1367 ทันที</div>
+          </div>
+        </div>`;
+
+      // Symptoms
+      const td = this.getToxic(res.className);
+      body.innerHTML += `
+        <div class="rp-section">
+          <div class="rp-section-header"><div class="rp-section-icon red">⚠️</div><div class="rp-section-title">อาการเมื่อได้รับพิษ</div></div>
+          <div class="rp-section-body"><div class="symptom-list">${td.symptoms.map(s=>`
+            <div class="symptom-item"><div class="symptom-dot"></div>
+            <div><div class="symptom-text">${s.text}</div>${s.time?`<div class="symptom-time">⏱ ${s.time}</div>`:''}</div></div>`).join('')}</div></div>
+        </div>`;
+
+      // First aid
+      body.innerHTML += `
+        <div class="rp-section">
+          <div class="rp-section-header"><div class="rp-section-icon orange">🚑</div><div class="rp-section-title">การปฐมพยาบาลเบื้องต้น</div></div>
+          <div class="rp-section-body">
+            <div class="aid-steps">${td.firstAid.steps.map((s,i)=>`<div class="aid-step"><div class="aid-num">${i+1}</div><div class="aid-text">${s}</div></div>`).join('')}</div>
+            <div class="aid-warning">${td.firstAid.warning}</div>
+          </div>
+        </div>`;
+    }
+
+    document.getElementById('result-panel').classList.add('show');
+    document.getElementById('result-panel').scrollTop = 0;
+    document.getElementById('btn-snap').style.display = 'none';
+    document.getElementById('btn-reset').classList.remove('hidden');
+    this.isLive = false;
+    this.loopRunning = false;
+
+    // Save to history
+    this.saveHistory(res.className, isToxic, res.probability, this.currentImageDataUrl);
+  },
+
+  closeResult() {
+    this.sfx.click();
+    document.getElementById('result-panel').classList.remove('show');
+    this.resetScan();
+  },
+
+  shareResult() {
+    this.sfx.click();
+    if (this.currentResult) {
+      const { name, isToxic, prob } = this.currentResult;
+      const text = `🍄 Mr.Mushroom AI วิเคราะห์:\n${isToxic ? '☠️ มีพิษ' : '✅ กินได้'} — ${name}\nความมั่นใจ ${(prob*100).toFixed(1)}%`;
+      if (navigator.share) {
+        navigator.share({ title: 'Mr.Mushroom', text }).catch(() => {});
+      } else {
+        navigator.clipboard?.writeText(text);
+        this.toast('📋 คัดลอกผลแล้ว!');
+      }
+    }
+  },
+
+  resetScan() {
+    document.getElementById('result-panel').classList.remove('show');
+    document.getElementById('img-preview').style.display = 'none';
+    document.getElementById('webcam-target').style.display = 'block';
+    document.getElementById('btn-snap').style.display = 'block';
+    document.getElementById('btn-reset').classList.add('hidden');
+    this.currentImageDataUrl = null;
+    this.startCamera();
+  },
+
+  // ===== NAV =====
+  async nav(page) {
+    this.sfx.click();
+    if (this.currentPage === 'scan' && page !== 'scan') this.stopCamera();
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById('p-' + page);
+    if (el) el.classList.add('active');
+    document.querySelectorAll('.nav-btn,.nav-scan-btn').forEach(b => b.classList.remove('active'));
+    const nb = document.getElementById('n-' + page);
+    if (nb) nb.classList.add('active');
+    this.currentPage = page;
+    if (page === 'scan') {
+      document.getElementById('img-preview').style.display = 'none';
+      document.getElementById('webcam-target').style.display = 'block';
+      document.getElementById('btn-snap').style.display = 'block';
+      document.getElementById('btn-reset').classList.add('hidden');
+      await this.startCamera();
+    }
+    if (page === 'history') this.renderHistory();
+    if (page === 'home') this.renderHome();
+    if (page === 'info') { this.renderInfo(this.currentInfoType); document.getElementById('search-input').value = ''; }
+  },
+
+  // ===== HISTORY (UPGRADED with photos) =====
+  saveHistory(name, isToxic, prob, imageDataUrl) {
+    let logs = [];
+    try { logs = JSON.parse(localStorage.getItem('mush_history_v2') || '[]'); } catch(e) {}
+    logs.unshift({
+      name, isToxic,
+      prob: (prob*100).toFixed(1),
+      time: new Date().toLocaleString('th-TH',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}),
+      img: imageDataUrl
+    });
+    // Keep max 30 entries (images take space)
+    logs = logs.slice(0, 30);
+    try { localStorage.setItem('mush_history_v2', JSON.stringify(logs)); } catch(e) {
+      // If storage full, save without images
+      const lite = logs.map(l => ({ ...l, img: null }));
+      try { localStorage.setItem('mush_history_v2', JSON.stringify(lite)); } catch(e2) {}
+    }
+    this.updateHomeStats();
+  },
+
+  renderHistory() {
+    let logs = [];
+    try { logs = JSON.parse(localStorage.getItem('mush_history_v2') || '[]'); } catch(e) {}
+    const el = document.getElementById('history-list');
+    const statsRow = document.getElementById('history-stats-row');
+    const clearBtn = document.getElementById('h-clear-btn');
+    if (!el) return;
+
+    const safeCount = logs.filter(l => !l.isToxic).length;
+    const toxicCount = logs.filter(l => l.isToxic).length;
+
+    if (!logs.length) {
+      statsRow.style.display = 'none';
+      clearBtn.style.display = 'none';
+      el.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📸</div>
+          <p>ยังไม่มีประวัติการสแกน<br>เริ่มสแกนเห็ดแรกของคุณได้เลย!</p>
+          <button class="empty-cta" onclick="App.nav('scan')">📸 เริ่มสแกนเห็ด</button>
+        </div>`;
+    } else {
+      statsRow.style.display = 'flex';
+      clearBtn.style.display = 'block';
+      document.getElementById('h-total').textContent = logs.length;
+      document.getElementById('h-safe').textContent = safeCount;
+      document.getElementById('h-toxic').textContent = toxicCount;
+
+      el.innerHTML = logs.map(l => {
+        const photoHtml = l.img
+          ? `<img class="m-item-photo" src="${l.img}" alt="${l.name}" loading="lazy">`
+          : `<div class="m-item-photo-placeholder">${l.isToxic ? '☠️' : '🍄'}</div>`;
+        return `
+          <div class="m-item">
+            ${photoHtml}
+            <div style="flex:1;min-width:0">
+              <div class="m-item-name">${l.name}</div>
+              <div class="m-item-sub">🕐 ${l.time} · 🤖 ${l.prob}%</div>
+            </div>
+            <span class="m-item-badge ${l.isToxic ? 'badge-toxic' : 'badge-safe'}">${l.isToxic ? '☠️ มีพิษ' : '✅ กินได้'}</span>
+          </div>`;
+      }).join('');
+    }
+    this.updateHomeStats();
+  },
+
+  clearHistory() {
+    if (confirm('ลบประวัติทั้งหมดหรือไม่?')) {
+      localStorage.removeItem('mush_history_v2');
+      this.renderHistory();
+      this.toast('🗑 ล้างประวัติแล้ว');
+    }
+  },
+
+  updateHomeStats() {
+    let logs = [];
+    try { logs = JSON.parse(localStorage.getItem('mush_history_v2') || '[]'); } catch(e) {}
+    const safe = logs.filter(l => !l.isToxic).length;
+    const toxic = logs.filter(l => l.isToxic).length;
+    ['home-scan-count','home-safe-count','home-toxic-count'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = [logs.length, safe, toxic][i];
+    });
+  },
+
+  // ===== INFO =====
+  renderInfo(type) {
+    this.currentInfoType = type;
+    document.getElementById('tab-safe').className = 'tab-btn' + (type==='safe'?' active':'');
+    document.getElementById('tab-toxic').className = 'tab-btn' + (type==='toxic'?' active':'');
+    const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+    const list = this.data[type].filter(m => !q || m.n.toLowerCase().includes(q) || m.d.toLowerCase().includes(q) || (m.sci||'').toLowerCase().includes(q));
+    document.getElementById('info-count').textContent = `แสดง ${list.length} จาก ${this.data[type].length} ชนิด`;
+    document.getElementById('info-list').innerHTML = list.map(m => `
+      <div class="m-item">
+        <div class="m-item-photo-placeholder">${m.e}</div>
+        <div style="flex:1;min-width:0">
+          <div class="m-item-name">${m.n}</div>
+          <div class="m-item-sub" style="line-height:1.6">${m.d}${m.sci?`<br><i style="font-size:10px;color:var(--text2)">${m.sci}</i>`:''}</div>
+        </div>
+        <span class="m-item-badge ${type==='safe'?'badge-safe':'badge-toxic'}" style="font-size:9px">${type==='safe'?'✅ กินได้':'☠️ พิษ'}</span>
+      </div>`).join('');
+  },
+
+  filterInfo() { this.renderInfo(this.currentInfoType); },
+
+  // ===== SEASON =====
+  renderSeason() {
+    const th = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    const cur = th[new Date().getMonth()];
+    document.getElementById('season-list').innerHTML = this.data.months.map(s => {
+      const isCur = s.m === cur;
+      return `<div class="season-card ${isCur?'current':''}">
+        <div class="season-month">${s.m}${isCur?'<span class="current-badge">เดือนนี้</span>':''}</div>
+        <div class="season-desc">${s.d}</div></div>`;
+    }).join('');
+  },
+
+  // ===== HOME =====
+  renderHome() {
+    const m = this.data.months[new Date().getMonth()];
+    if (m) {
+      const mn = document.getElementById('home-month-name');
+      const md = document.getElementById('home-month-desc');
+      if (mn) mn.textContent = m.m;
+      if (md) md.textContent = m.d;
+    }
+    this.updateHomeStats();
+  }
+};
+
+window.addEventListener('load', () => App.init());
+window.addEventListener('beforeunload', () => App.stopCamera());
+</script>
+</body>
+</html>
